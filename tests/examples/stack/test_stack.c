@@ -27,3 +27,12 @@ void test_when_stack_empty_pushed_then_size_is_one(void)
 
     TEST_ASSERT_EQUAL(1, GetStackSize(stack));
 }
+
+void test_when_stack_with_one_item_popped_then_size_is_zero(void)
+{
+    PushStack(stack, 42);
+
+    PopStack(stack);
+
+    TEST_ASSERT_EQUAL(0, GetStackSize(stack));
+}

@@ -29,3 +29,9 @@ void PushStack(Stack_t *stack, uint32_t value)
 {
     stack->currentSize++;
 }
+
+uint32_t PopStack(Stack_t *stack)
+{
+    stack->currentSize--;
+    return 0;
+}
