@@ -4,7 +4,7 @@
 
 #define DEFAULT_STACK_SIZE 10
 
-static Stack_t* stack;
+Stack_t* stack;
 
 void setUp(void)
 {
@@ -19,4 +19,11 @@ void tearDown(void)
 void test_when_stack_created_then_size_is_zero(void)
 {
     TEST_ASSERT_EQUAL(0, GetStackSize(stack));
+}
+
+void test_when_stack_empty_pushed_then_size_is_one(void)
+{
+    PushStack(stack, 42);
+
+    TEST_ASSERT_EQUAL(1, GetStackSize(stack));
 }

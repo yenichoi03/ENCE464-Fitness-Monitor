@@ -15,5 +15,6 @@ typedef struct Stack Stack_t;
 
 Stack_t* InitStack(uint32_t stackSize);
 uint32_t GetStackSize(Stack_t* stack);
+void PushStack(Stack_t* stack, uint32_t value);
 
 #endif /*STACK_H_*/
