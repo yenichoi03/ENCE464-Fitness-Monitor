@@ -78,8 +78,6 @@ vector3_t getAcclData (void);
 
 
 
-
-
 /*******************************************
  *      Globals
  *******************************************/
@@ -104,7 +102,8 @@ void initClock (void)
 /***********************************************************
  * Helper functions
  ***********************************************************/
-// Read the current systick value, without mangling the data
+
+ // Read the current systick value, without mangling the data
 unsigned long readCurrentTick(void)
 {
     return xTaskGetTickCount();
@@ -206,52 +205,31 @@ void displayTask(void *pvParameters)
     }
 }
 
+void serialDebuggingTask(void *pvParameters)
+{  
 
-void superloop(void* args) 
-{
+    while (1) {
+        #ifdef SERIAL_PLOTTING_ENABLED
+        unsigned long lastSerialProcess = 0;
+        #endif // SERIAL_PLOTTING_ENABLED
 
-    #ifdef SERIAL_PLOTTING_ENABLED
-    unsigned long lastSerialProcess = 0;
-    #endif // SERIAL_PLOTTING_ENABLED
+        #ifdef SERIAL_PLOTTING_ENABLED
+        SerialInit ();
+        #endif // SERIAL_PLOTTING_ENABLED
 
+        // Send to USB via serial
+        #ifdef SERIAL_PLOTTING_ENABLED
+        if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
+            lastSerialProcess = currentTick;
 
-    #ifdef SERIAL_PLOTTING_ENABLED
-    SerialInit ();
-    #endif // SERIAL_PLOTTING_ENABLED
-
-    // Send to USB via serial
-    #ifdef SERIAL_PLOTTING_ENABLED
-    if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
-        lastSerialProcess = currentTick;
-
-        SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+            SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+        }
+        #endif // SERIAL_PLOTTING_ENABLED
     }
-    // #endif // SERIAL_PLOTTING_ENABLED
+}
 
 
 
-    // // Protection in the unlikely case the device is left running for long enough for the system tick counter to overflow
-    // // This prevents the last process ticks from being 'in the future', which would prevent the update functions from being called,
-    // // rendering the device inoperable.
-    // // This would take ~49 days, but is not impossible if the user forgets to turn it off before they put it away (assuming th battery lasts that long)
-    // if (currentTick < lastIoProcess) {
-    //     lastIoProcess = 0;
-    // }
-
-    // if (currentTick < lastAcclProcess) {
-    //     lastAcclProcess = 0;
-    // }
-
-    // if (currentTick < lastDisplayProcess) {
-    //     lastDisplayProcess = 0;
-    // }
-
-    // #ifdef SERIAL_PLOTTING_ENABLED
-    // if (currentTick < lastSerialProcess) {
-    //     lastSerialProcess = 0;
-    // }
-    #endif // SERIAL_PLOTTING_ENABLED
-    }
 
 
 /***********************************************************
@@ -280,6 +258,7 @@ int main(void)
     xTaskCreate(&displayTask, "displayTask", 512, NULL, 1, NULL);
     vTaskStartScheduler();
     return 0; // Should never reach here
+
 }
 
 
