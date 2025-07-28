@@ -39,6 +39,8 @@
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
+#incldue "freertos.h"
+#include "task.h"
 
 #include "step_counter_main.h"
 
@@ -78,41 +80,20 @@ vector3_t getAcclData (void);
 /*******************************************
  *      Globals
  *******************************************/
-unsigned long ticksElapsed = 0; // Incremented once every system tick. Must be read with SysTickIntHandler(), or you can get garbled data!
+
 
 deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
 
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
-void SysTickIntHandler (void)
-{
-    ticksElapsed++;
-}
-
 
 
 void initClock (void)
 {
     // Set the clock rate to 20 MHz
-    SysCtlClockSet (SYSCTL_SYSDIV_10 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
+    SysCtlClockSet (SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
                    SYSCTL_XTAL_16MHZ);
-}
-
-
-
-void initSysTick (void)
-{
-    // Set up the period for the SysTick timer.  The SysTick timer period is
-    // set as a function of the system clock.
-    SysTickPeriodSet (SysCtlClockGet () / RATE_SYSTICK_HZ);
-    //
-    // Register the interrupt handler
-    SysTickIntRegister (SysTickIntHandler);
-    //
-    // Enable interrupt and device
-    SysTickIntEnable ();
-    SysTickEnable ();
 }
 
 
