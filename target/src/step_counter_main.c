@@ -39,7 +39,7 @@
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
-#incldue "freertos.h"
+#include "freertos.h"
 #include "task.h"
 
 #include "step_counter_main.h"
@@ -97,21 +97,21 @@ void initClock (void)
 }
 
 
-
 /***********************************************************
  * Helper functions
  ***********************************************************/
 // Read the current systick value, without mangling the data
 unsigned long readCurrentTick(void)
 {
-    unsigned long currentTick;
-    SysTickIntDisable();
-    currentTick = ticksElapsed;
-    SysTickIntEnable();
-    return currentTick;
+    return xTaskGetTickCount();
 }
 
-
+void vAssertCalled( const char * pcFile, unsigned long ulLine ) 
+{
+    (void)pcFile; // unused
+    (void)ulLine; // unused
+    while (true);
+}
 
 // Flash a message onto the screen, overriding everything else
 void flashMessage(char* toShow)
@@ -129,13 +129,10 @@ void flashMessage(char* toShow)
 }
 
 
-/***********************************************************
- * Main Loop
- ***********************************************************/
-
-int main(void)
+void superloop(void* args) 
 {
-    unsigned long lastIoProcess= 0;
+    // Variable Declarations
+        unsigned long lastIoProcess= 0;
     unsigned long lastAcclProcess = 0;
     unsigned long lastDisplayProcess = 0;
 
@@ -158,12 +155,6 @@ int main(void)
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
     // Init libs
-    initClock();
-    displayInit();
-    btnInit();
-    initSysTick();
-    acclInit();
-    initADC();
 
     #ifdef SERIAL_PLOTTING_ENABLED
     SerialInit ();
@@ -261,7 +252,25 @@ int main(void)
         }
         #endif // SERIAL_PLOTTING_ENABLED
     }
+}
 
+
+/***********************************************************
+ * Main Loop
+ ***********************************************************/
+
+int main(void)
+{
+    initClock();
+    displayInit();
+    btnInit();
+    initSysTick();
+    acclInit();
+    initADC();
+
+    xTaskCreate(&superloop, "superloop", 512, NULL, 1, NULL);
+    vTaskStartScheduler();
+    return 0; // Should never reach here
 }
 
 
