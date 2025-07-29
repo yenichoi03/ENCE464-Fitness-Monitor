@@ -72,7 +72,7 @@ void initClock (void);
 void initSysTick (void);
 void initDisplay (void);
 void initAccl (void);
-vector3_t getAcclData (void);
+vector3_t getAcclData (void); // This is a struct representing (x,y,z) data
 
 
 /*******************************************
@@ -87,6 +87,7 @@ deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by 
  ***********************************************************/
 void SysTickIntHandler (void)
 {
+    // This is used to track elapsed time by incrementing every time the SysTick timer interrupt is called. 
     ticksElapsed++;
 }
 
@@ -95,8 +96,9 @@ void SysTickIntHandler (void)
 void initClock (void)
 {
     // Set the clock rate to 20 MHz
+    // This initialises the system clock by using the main oscillator and PLL 
     SysCtlClockSet (SYSCTL_SYSDIV_10 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
-                   SYSCTL_XTAL_16MHZ);
+                   SYSCTL_XTAL_16MHZ); // 
 }
 
 
@@ -105,12 +107,13 @@ void initSysTick (void)
 {
     // Set up the period for the SysTick timer.  The SysTick timer period is
     // set as a function of the system clock.
-    SysTickPeriodSet (SysCtlClockGet () / RATE_SYSTICK_HZ);
+    SysTickPeriodSet (SysCtlClockGet () / RATE_SYSTICK_HZ); // This is (20MHz / 1000) = 1ms intervals 
     //
-    // Register the interrupt handler
+    // Register the interrupt handler (ISR)
     SysTickIntRegister (SysTickIntHandler);
     //
     // Enable interrupt and device
+    // This generates periodic interrupts at a frequency set by RATE_SYSTICK_HZ
     SysTickIntEnable ();
     SysTickEnable ();
 }
@@ -135,10 +138,10 @@ unsigned long readCurrentTick(void)
 // Flash a message onto the screen, overriding everything else
 void flashMessage(char* toShow)
 {
-    deviceState.flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME;
+    deviceState.flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME; // This sets flashTicksLeft to the number of update ticks before the message disappears. 
 
     uint8_t i = 0;
-    while (toShow[i] != '\0' && i < MAX_STR_LEN) {
+    while (toShow[i] != '\0' && i < MAX_STR_LEN) { // Sets a buffer to show the characters in the message
         (deviceState.flashMessage)[i] = toShow[i];
 
         i++;
