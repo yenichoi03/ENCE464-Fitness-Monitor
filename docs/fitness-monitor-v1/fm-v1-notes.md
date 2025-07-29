@@ -2,22 +2,20 @@
 By Yeni Choi, Seamus Moran-Tanner, Shenal Herath.
 ## 1.0 Module Responsibilities
 
-| Module                   | Purpose                                                    |
-|------------------------- |------------------------------------------------------------|
-| `acc.h`                  | ADXL345 Accelerometer support functions                    |
-| `accl_manager.c/.h`      | Manages accelerometer data collection                      |
-| `button_manager.c/.h`    | Debounces and manages button press logic                   |
-| `buttons4.c/.h`          | Support for the 4 specific buttons on the Tiva/Orbit       |
-| `display_manager.c/.h`   | Manages the device's screen output, given its current state|
-| `i2c_driver.c/.h`        | I2C helper functions on Tiva Board                         |
-| `serial_sender.c/.h`     | Sends CSV over serial t oa plotter                         |
-| `switches.c/.h`          | Handles hardware switch inputs                             |
-| `step_counter_main.c/.h` | Main application logic and state tracking                  |
-
-
+| Module              | Purpose                                                    |
+|-------------------- |------------------------------------------------------------|
+| `acc`               | ADXL345 Accelerometer support functions                    |
+| `accl_manager`      | Manages accelerometer data collection                      |
+| `button_manager`    | Debounces and manages button press logic                   |
+| `buttons4`          | Support for the 4 specific buttons on the Tiva/Orbit       |
+| `display_manager`   | Manages the device's screen output, given its current state|
+| `i2c_driver`        | I2C helper functions on Tiva Board                         |
+| `serial_sender`     | Sends CSV over serial t oa plotter                         |
+| `switches`          | Handles hardware switch inputs                             |
+| `step_counter_main` | Main application logic and state tracking                  |
 
 ### 1.1 Dependencies
-This will be uploaded as a PDF later.
+This is found in docs -> fitness-monitor-v1 -> module-dependency-diagram.jpeg
 
 <br>
 
@@ -63,7 +61,7 @@ Non-timing marcros and definitions are presented here. The timing macros can be 
 | `RATE_ACCL_HZ`           | 200           | 5             | Read and process the the accelerometer                      |
 | `RATE_DISPLAY_UPDATE_HZ` | 5             | 200           | Writes and updates the display                              |
 | `FLASH_MESSAGE_TIME`     | 3/2           | 1.5 sec       | Flash a message onto the screen, overriding everything else |
-| `RATE_SERIAL_PLOT_HZ`    | 100           | 10            | Applies only if serial is enabled                           |
+| `RATE_SERIAL_PLOT_HZ`    | 100           | 10            | Plots the mean acceleromter (x,y,z) values over USB serial (applies only if serial is enabled) |
 
 <br>
 
@@ -86,45 +84,31 @@ The `main()` function relies on periodic polling using the `ticksElapsed` counte
 - **Every ~13.3 ms**
 - Triggers:
   - `btnUpdateState()`
-  - `pollADC()` -> sets `deviceState.newGoal`
+  - `pollADC()` 
+  - Sets `deviceState.newGoal`
   - Goal is rounded and clamped to avoid 0
 
-**Accelerometer Sampling**
+**Accelerometer Reading**
 - **Every 5 ms**
-- Captures accelerometer data using `acclGet()`
+- Gets the accelerometer data using `acclGet()`
 - Calculates magnitude `sqrt(x^2 + y^2 + z^2)`:
   - Step is detected when value crosses `STEP_THRESHOLD_HIGH` (270)
   - Resets when it falls below `STEP_THRESHOLD_LOW` (235)
-- On first step: stores `workoutStartTick`
-- On goal match: triggers `flashMessage("Goal reached!")`
+- On first step, this stores `workoutStartTick`
+- When goal met, this triggers `flashMessage("Goal reached!")`
 
 **Display Updates**
 - **Every 200 ms**
-- Updates screen via `displayUpdate()`
+- Updates screen with time of workout `displayUpdate()`
 - Decrements flash message countdown `flashTicksLeft`
 
 **Serial Plotting (optional)** 
 - **Every 10 ms**
-- Sends step count and acceleration data via `SerialPlot()`
+- Sends step count and mean acceleration data via `SerialPlot()`
 
 ### 5.2 Helper Functions
 
 | Function              | Duration                                            | Description                                  |
 |-----------------------|-----------------------------------------------------|----------------------------------------------|
 | `readCurrentTick()`   | -                                                   |Reads `ticksElapsed` while interrupts disabled|
-| `flashMessage(char*)` | `FLASH_MESSAGE_TIME * RATE_DISPLAY_UPDATE_HZ` ticks |Sets message to show on display               |
-
-
-
-<!-- <h3>Core Logic</h3>
-
-1. newGoal (uint32_t) - The user sets the step goal in 100 step increments. The tracker prevents a step goal of zero. The default goal is 100.  
-2. stepsTaken (uint32_t) - This is incremented when the combined magnitude of the accelerometer values is greater than STEP_THRESHOLD_HIGH and stepHigh is false (which indicates that the user is sstanding still or they haven't taken a step yet).
-If stepsTake == 0, a workout clock timer begins.
-3.  -->
-
-<br>
-
-# List of Issues to Fix 
-1. Fix naming conventions to be more descriptive and consistent  
-2. Have more description in the header files
+| `flashMessage(char*)` | `FLASH_MESSAGE_TIME * RATE_DISPLAY_UPDATE_HZ` ticks |Flash a message to the screen, overriding everything else  |
