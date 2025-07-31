@@ -207,23 +207,22 @@ void displayTask(void *pvParameters)
 
 void serialDebuggingTask(void *pvParameters)
 {  
+    TickType_t xLastWakeTime;
+    BaseType_t xWasDelayed;
+
+    #ifdef SERIAL_PLOTTING_ENABLED
+        SerialInit ();
+    #endif // SERIAL_PLOTTING_ENABLED
 
     while (1) {
         #ifdef SERIAL_PLOTTING_ENABLED
+        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_SERIAL_PLOT_HZ);
         unsigned long lastSerialProcess = 0;
-        #endif // SERIAL_PLOTTING_ENABLED
-
-        #ifdef SERIAL_PLOTTING_ENABLED
-        SerialInit ();
         #endif // SERIAL_PLOTTING_ENABLED
 
         // Send to USB via serial
         #ifdef SERIAL_PLOTTING_ENABLED
-        if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
-            lastSerialProcess = currentTick;
-
-            SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
-        }
+        SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
         #endif // SERIAL_PLOTTING_ENABLED
     }
 }
@@ -253,9 +252,11 @@ int main(void)
     deviceState.flashTicksLeft = 0;
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
-    xTaskCreate(&IOTask, "IOTask", 512, NULL, 1, NULL);
-    xTaskCreate(&acclTask, "acclTask", 512, NULL, 1, NULL);
-    xTaskCreate(&displayTask, "displayTask", 512, NULL, 1, NULL);
+    xTaskCreate(&IOTask, "IOTask", 512, NULL, 2, NULL);
+    xTaskCreate(&acclTask, "acclTask", 512, NULL, 3, NULL);
+    xTaskCreate(&displayTask, "displayTask", 512, NULL, 2, NULL);
+    xTaskCreate(&serialDebuggingTask, "serialDebuggingTask", 512, NULL, 1, NULL);
+
     vTaskStartScheduler();
     return 0; // Should never reach here
 
