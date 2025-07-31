@@ -39,6 +39,8 @@
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
+#include "freertos.h"
+#include "task.h"
 
 #include "step_counter_main.h"
 
@@ -75,27 +77,39 @@ void initAccl (void);
 vector3_t getAcclData (void); // This is a struct representing (x,y,z) data
 
 
+
 /*******************************************
  *      Globals
  *******************************************/
-unsigned long ticksElapsed = 0; // Incremented once every system tick. Must be read with SysTickIntHandler(), or you can get garbled data!
+
 
 deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
+
 
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
+<<<<<<< HEAD
+=======
 void SysTickIntHandler (void)
 {
     // This is used to track elapsed time by incrementing every time the SysTick timer interrupt is called. 
     ticksElapsed++;
 }
 
+>>>>>>> main
 
 
 void initClock (void)
 {
     // Set the clock rate to 20 MHz
+<<<<<<< HEAD
+    SysCtlClockSet (SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
+                   SYSCTL_XTAL_16MHZ);
+}
+
+
+=======
     // This initialises the system clock by using the main oscillator and PLL 
     SysCtlClockSet (SYSCTL_SYSDIV_10 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
                    SYSCTL_XTAL_16MHZ); // 
@@ -120,20 +134,23 @@ void initSysTick (void)
 
 
 
+>>>>>>> main
 /***********************************************************
  * Helper functions
  ***********************************************************/
-// Read the current systick value, without mangling the data
+
+ // Read the current systick value, without mangling the data
 unsigned long readCurrentTick(void)
 {
-    unsigned long currentTick;
-    SysTickIntDisable();
-    currentTick = ticksElapsed;
-    SysTickIntEnable();
-    return currentTick;
+    return xTaskGetTickCount();
 }
 
-
+void vAssertCalled( const char * pcFile, unsigned long ulLine ) 
+{
+    (void)pcFile; // unused
+    (void)ulLine; // unused
+    while (true);
+}
 
 // Flash a message onto the screen, overriding everything else
 void flashMessage(char* toShow)
@@ -151,25 +168,117 @@ void flashMessage(char* toShow)
 }
 
 
+
+void IOTask(void *pvParameters)
+{   TickType_t xLastWakeTime;
+    BaseType_t xWasDelayed;
+    xLastWakeTime = xTaskGetTickCount();
+
+    while(1) {
+        //            updateSwitch();
+        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_IO_HZ);
+        btnUpdateState(&deviceState);
+        pollADC();
+
+        deviceState.newGoal = readADC() * POT_SCALE_COEFF; // Set the new goal value, scaling to give the desired range
+        deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
+        if (deviceState.newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
+            deviceState.newGoal = STEP_GOAL_ROUNDING;
+        }
+    }
+}
+
+
+void acclTask(void *pvParameters)
+{   
+    vector3_t acc;
+    uint8_t stepHigh = false;
+    TickType_t xLastWakeTime;
+    BaseType_t xWasDelayed;
+
+    xLastWakeTime = xTaskGetTickCount();
+    while(1) {
+
+        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_HZ);
+
+        acc = acclGet();
+
+        uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
+
+        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
+            stepHigh = true;
+            deviceState.stepsTaken++;
+
+            // flash a message if the user has reached their goal
+            if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
+                flashMessage("Goal reached!");
+            }
+
+        } else if (combined <= STEP_THRESHOLD_LOW) {
+            stepHigh = false;
+        }
+
+        // Don't start the workout until the user begins walking
+        if (deviceState.stepsTaken == 0) {
+            deviceState.workoutStartTick = xTaskGetTickCount();
+        }
+    }
+}
+
+void displayTask(void *pvParameters)
+{
+    TickType_t xLastWakeTime;
+    BaseType_t xWasDelayed;
+    while(1) {
+        
+        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_DISPLAY_UPDATE_HZ);
+        if (deviceState.flashTicksLeft > 0) {
+            deviceState.flashTicksLeft--;
+        }
+
+        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState.workoutStartTick)/RATE_SYSTICK_HZ;
+        displayUpdate(deviceState, secondsElapsed);
+    }
+}
+
+void serialDebuggingTask(void *pvParameters)
+{  
+    TickType_t xLastWakeTime;
+    BaseType_t xWasDelayed;
+
+    #ifdef SERIAL_PLOTTING_ENABLED
+        SerialInit ();
+    #endif // SERIAL_PLOTTING_ENABLED
+
+    while (1) {
+        #ifdef SERIAL_PLOTTING_ENABLED
+        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_SERIAL_PLOT_HZ);
+        unsigned long lastSerialProcess = 0;
+        #endif // SERIAL_PLOTTING_ENABLED
+
+        // Send to USB via serial
+        #ifdef SERIAL_PLOTTING_ENABLED
+        SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+        #endif // SERIAL_PLOTTING_ENABLED
+    }
+}
+
+
+
+
+
 /***********************************************************
  * Main Loop
  ***********************************************************/
 
 int main(void)
 {
-    unsigned long lastIoProcess= 0;
-    unsigned long lastAcclProcess = 0;
-    unsigned long lastDisplayProcess = 0;
+    initClock();
+    displayInit();
+    btnInit();
+    acclInit();
+    initADC();
 
-    #ifdef SERIAL_PLOTTING_ENABLED
-    unsigned long lastSerialProcess = 0;
-    #endif // SERIAL_PLOTTING_ENABLED
-
-    uint8_t stepHigh = false;
-    vector3_t acc;
-
-    // Device state
-    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
     deviceState.displayMode = DISPLAY_STEPS;
     deviceState.stepsTaken = 0;
     deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
@@ -179,110 +288,13 @@ int main(void)
     deviceState.flashTicksLeft = 0;
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
-    // Init libs
-    initClock();
-    displayInit();
-    btnInit();
-    initSysTick();
-    acclInit();
-    initADC();
+    xTaskCreate(&IOTask, "IOTask", 512, NULL, 2, NULL);
+    xTaskCreate(&acclTask, "acclTask", 512, NULL, 3, NULL);
+    xTaskCreate(&displayTask, "displayTask", 512, NULL, 2, NULL);
+    xTaskCreate(&serialDebuggingTask, "serialDebuggingTask", 512, NULL, 1, NULL);
 
-    #ifdef SERIAL_PLOTTING_ENABLED
-    SerialInit ();
-    #endif // SERIAL_PLOTTING_ENABLED
-
-
-    while(1)
-    {
-        unsigned long currentTick = readCurrentTick();
-
-        // Poll the buttons and potentiometer
-        if (lastIoProcess + RATE_SYSTICK_HZ/RATE_IO_HZ < currentTick) {
-            lastIoProcess = currentTick;
-
-//            updateSwitch();
-            btnUpdateState(&deviceState);
-            pollADC();
-
-            deviceState.newGoal = readADC() * POT_SCALE_COEFF; // Set the new goal value, scaling to give the desired range
-            deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
-            if (deviceState.newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
-                deviceState.newGoal = STEP_GOAL_ROUNDING;
-            }
-        }
-
-        // Read and process the accelerometer
-        if (lastAcclProcess + RATE_SYSTICK_HZ/RATE_ACCL_HZ < currentTick) {
-            lastAcclProcess = currentTick;
-
-            acc = acclGet();
-
-            uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
-
-            if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-                stepHigh = true;
-                deviceState.stepsTaken++;
-
-                // flash a message if the user has reached their goal
-                if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
-                    flashMessage("Goal reached!");
-                }
-
-            } else if (combined <= STEP_THRESHOLD_LOW) {
-                stepHigh = false;
-            }
-
-            // Don't start the workout until the user begins walking
-            if (deviceState.stepsTaken == 0) {
-                deviceState.workoutStartTick = currentTick;
-            }
-        }
-
-        // Write to the display
-        if (lastDisplayProcess + RATE_SYSTICK_HZ/RATE_DISPLAY_UPDATE_HZ < currentTick) {
-            lastDisplayProcess = currentTick;
-
-            if (deviceState.flashTicksLeft > 0) {
-                deviceState.flashTicksLeft--;
-            }
-
-            uint16_t secondsElapsed = (currentTick - deviceState.workoutStartTick)/RATE_SYSTICK_HZ;
-            displayUpdate(deviceState, secondsElapsed);
-        }
-
-        // Send to USB via serial
-        #ifdef SERIAL_PLOTTING_ENABLED
-        if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
-            lastSerialProcess = currentTick;
-
-            SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
-        }
-        #endif // SERIAL_PLOTTING_ENABLED
-
-
-
-        // Protection in the unlikely case the device is left running for long enough for the system tick counter to overflow
-        // This prevents the last process ticks from being 'in the future', which would prevent the update functions from being called,
-        // rendering the device inoperable.
-        // This would take ~49 days, but is not impossible if the user forgets to turn it off before they put it away (assuming th battery lasts that long)
-        if (currentTick < lastIoProcess) {
-            lastIoProcess = 0;
-        }
-
-        if (currentTick < lastAcclProcess) {
-            lastAcclProcess = 0;
-        }
-
-        if (currentTick < lastDisplayProcess) {
-            lastDisplayProcess = 0;
-        }
-
-        #ifdef SERIAL_PLOTTING_ENABLED
-        if (currentTick < lastSerialProcess) {
-            lastSerialProcess = 0;
-        }
-        #endif // SERIAL_PLOTTING_ENABLED
-    }
+    vTaskStartScheduler();
+    return 0; // Should never reach here
 
 }
 
