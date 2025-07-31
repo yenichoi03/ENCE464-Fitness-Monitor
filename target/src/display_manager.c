@@ -72,7 +72,6 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         return;
     }
 
-
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
 
     switch (deviceState.displayMode) {
@@ -90,7 +89,7 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         mTravelled = deviceState.stepsTaken * M_PER_STEP;
 
         // Protection against division by zero
-        uint16_t speed;
+        uint16_t speed = 0;
         if (secondsElapsed != 0) {
             speed = (mTravelled / secondsElapsed) * MS_TO_KMH; // in km/h
         } else {
