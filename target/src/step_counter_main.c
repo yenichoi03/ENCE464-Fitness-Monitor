@@ -89,52 +89,16 @@ deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by 
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
-<<<<<<< HEAD
-=======
-void SysTickIntHandler (void)
-{
-    // This is used to track elapsed time by incrementing every time the SysTick timer interrupt is called. 
-    ticksElapsed++;
-}
-
->>>>>>> main
 
 
 void initClock (void)
 {
     // Set the clock rate to 20 MHz
-<<<<<<< HEAD
     SysCtlClockSet (SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
                    SYSCTL_XTAL_16MHZ);
 }
 
 
-=======
-    // This initialises the system clock by using the main oscillator and PLL 
-    SysCtlClockSet (SYSCTL_SYSDIV_10 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
-                   SYSCTL_XTAL_16MHZ); // 
-}
-
-
-
-void initSysTick (void)
-{
-    // Set up the period for the SysTick timer.  The SysTick timer period is
-    // set as a function of the system clock.
-    SysTickPeriodSet (SysCtlClockGet () / RATE_SYSTICK_HZ); // This is (20MHz / 1000) = 1ms intervals 
-    //
-    // Register the interrupt handler (ISR)
-    SysTickIntRegister (SysTickIntHandler);
-    //
-    // Enable interrupt and device
-    // This generates periodic interrupts at a frequency set by RATE_SYSTICK_HZ
-    SysTickIntEnable ();
-    SysTickEnable ();
-}
-
-
-
->>>>>>> main
 /***********************************************************
  * Helper functions
  ***********************************************************/
@@ -191,6 +155,7 @@ void IOTask(void *pvParameters)
 
 void acclTask(void *pvParameters)
 {   
+    acclInit();    
     vector3_t acc;
     uint8_t stepHigh = false;
     TickType_t xLastWakeTime;
@@ -276,7 +241,6 @@ int main(void)
     initClock();
     displayInit();
     btnInit();
-    acclInit();
     initADC();
 
     deviceState.displayMode = DISPLAY_STEPS;
