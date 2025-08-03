@@ -27,6 +27,7 @@
 #include "i2c_driver.h"
 
 
+
 #include "accl_manager.h"
 
 
@@ -35,6 +36,10 @@
 // Constants and static vars
 //********************************************************
 static vector3_t acceleration;
+
+static runningAverage_t* xAvg;
+static runningAverage_t* yAvg;
+static runningAverage_t* zAvg;
 
 /*******************************************
  *      Local prototypes
@@ -49,20 +54,38 @@ vector3_t getAcclData(void);
 void acclInit(void)
 {
     initAcclChip(); // Init the chip over I2C
+
+    xAvg=initRunningAverage(ACCL_BUFF_SIZE);
+    yAvg=initRunningAverage(ACCL_BUFF_SIZE);
+    zAvg=initRunningAverage(ACCL_BUFF_SIZE);
 }
 
 
 
 // Run periodically to store acceleration
-void acclProcess(void)
-{
-    acceleration = getAcclData();
-}
+// void acclProcess(void)
+// {
+//     acceleration = getAcclData();
+
+//     runningAverageAdd(xAvg,acceleration.x);
+//     runningAverageAdd(yAvg,acceleration.y);
+//     runningAverageAdd(zAvg,acceleration.z);
+// }
 
 // Return the acceleration
 vector3_t acclGet(void)
 {
-    vector3_t acceleration = getAcclData();
+    vector3_t acceleration;
+
+    acceleration = getAcclData();
+
+    runningAverageAdd(xAvg,acceleration.x);
+    runningAverageAdd(yAvg,acceleration.y);
+    runningAverageAdd(zAvg,acceleration.z);
+    
+    acceleration.x=getRunningAverage(xAvg);
+    acceleration.y=getRunningAverage(yAvg);
+    acceleration.z=getRunningAverage(zAvg);
     return acceleration;
 }
 
