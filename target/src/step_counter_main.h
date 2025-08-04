@@ -16,6 +16,10 @@
 #define M_PER_STEP 9/10
 
 #define SERIAL_PLOTTING_ENABLED 1
+#define RATE_IO_HZ 75
+#define RATE_ACCL_HZ 200
+#define RATE_DISPLAY_HZ 5
+#define RATE_SERIAL_PLOT_HZ 100
 
 typedef enum {
     DISPLAY_STEPS = 0,
