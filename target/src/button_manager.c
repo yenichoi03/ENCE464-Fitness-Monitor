@@ -28,6 +28,9 @@
 //********************************************************
 #define LONG_PRESS_CYCLES 20
 
+#define DEBUG_STEP_INCREMENT 100
+#define DEBUG_STEP_DECREMENT 500
+
 static uint16_t longPressCount = 0;
 static bool allowLongPress = true;
 
@@ -35,7 +38,7 @@ static bool allowLongPress = true;
 //********************************************************
 // Init buttons and switch I/O handlers
 //********************************************************
-void btnInit(void)
+void initBtn(void)
 {
     initButtons();
     initSwitch();

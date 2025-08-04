@@ -1,18 +1,22 @@
-/*
- * display_manager.h
- *
- * Handles drawing to the device's screen, given its current state
- *
- *  Created on: 23/03/2022
- *      Author: Matthew Suter
- *
- *  FitnessThur9-1
- */
-
 #ifndef DISPLAY_MANAGER_H_
 #define DISPLAY_MANAGER_H_
 
+// *******************************************************
+// display_manager.h
+//
+// Interface for controlling the device's screen display, 
+// given its current state. 
+// Provides initialisation and update functions that should
+// be called during system startup and at a fixed refresh rate.
+// ENCE464-FitnessMonitor
+//
+// Author: Matthew Suter
+//
+// *******************************************************
+
 #include "step_counter_main.h"
+
+#define DISPLAY_WIDTH 16
 
 typedef enum {
     ALIGN_LEFT = 0,
@@ -28,10 +32,10 @@ typedef struct {
     displayMode_t displayMode;
 } stepsInfo_t;
 
+// Initialises the OLED display 
+void initDisplay(void); 
 
-void displayInit(void); // Initalize the display
-void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
-
-#define DISPLAY_WIDTH 16
+// Update the display, given the device's state and the length of the current workout
+void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed); 
 
 #endif /* DISPLAY_MANAGER_H_ */

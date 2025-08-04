@@ -27,7 +27,7 @@
 #include "OrbitOLED/OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
 
-#include "serial_sender.h"
+#include "UART_serial_plotter.h"
 #include "display_manager.h"
 
 
@@ -52,7 +52,7 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
  *      Global functions
  *******************************************/
 // Init the screen library
-void displayInit(void)
+void initDisplay(void)
 {
     OLEDInitialise();
 }
