@@ -32,9 +32,7 @@
 #include "math.h"
 #include "ADC_read.h"
 
-#ifdef SERIAL_PLOTTING_ENABLED
-#include "serial_sender.h"
-#endif //SERIAL_PLOTTING_ENABLED
+#include "UART_serial_plotter.h"
 
 #include "accl_manager.h"
 #include "display_manager.h"
@@ -229,7 +227,7 @@ void serialDebuggingTask(void *pvParameters)
 
         // Send to USB via serial
         #ifdef SERIAL_PLOTTING_ENABLED
-        plotSerial(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+        plotSerial(deviceState.stepsTaken, 32, 5, 1);
         #endif // SERIAL_PLOTTING_ENABLED
     }
 }
@@ -248,6 +246,7 @@ int main(void)
     initDisplay();
     initBtn();
     initADC();
+    initSerial();
 
     deviceState.displayMode = DISPLAY_STEPS;
     deviceState.stepsTaken = 0;
@@ -261,7 +260,7 @@ int main(void)
     xTaskCreate(&IOTask, "IOTask", 512, NULL, 2, NULL);
     xTaskCreate(&acclTask, "acclTask", 512, NULL, 3, NULL);
     xTaskCreate(&displayTask, "displayTask", 512, NULL, 2, NULL);
-    xTaskCreate(&serialDebuggingTask, "serialDebuggingTask", 512, NULL, 1, NULL);
+    // xTaskCreate(&serialDebuggingTask, "serialDebuggingTask", 512, NULL, 1, NULL);
 
     vTaskStartScheduler();
     return 0; // Should never reach here

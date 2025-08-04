@@ -15,6 +15,8 @@
 #define MAX_STR_LEN 16
 #define M_PER_STEP 9/10
 
+#define SERIAL_PLOTTING_ENABLED 1
+
 typedef enum {
     DISPLAY_STEPS = 0,
     DISPLAY_DISTANCE,

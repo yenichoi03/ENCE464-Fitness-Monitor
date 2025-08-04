@@ -14,7 +14,7 @@
 #include <stdint.h> 
 #include "average.h"
 
-#define ACCL_BUFF_SIZE 10
+#define ACCL_BUFF_SIZE 3
 
 typedef struct{
     int16_t x;
