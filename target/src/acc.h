@@ -1,21 +1,19 @@
 #ifndef ACC_H_
 #define ACC_H_
 
-/*******************************************************
- *
- * acc.h
- *
- * Support for interfacing with the ADXL345 accelerometer
- * on the Orbit BoosterPack.
- *
- * C.P. Moore
- * Last modified:  24/02/2020
- *
-*******************************************************/
+// *******************************************************
+// acc.h
+//
+// Provides interface for configuring the ADXL345 accelerometer 
+// pins on the Orbit Booster.
+// ENCE464-FitnessMonitor
+//
+// Author: C.P. Moore
+//
+// *******************************************************
 
-/*
- * Accl Interrupt Pins
- */
+
+// Accl Interrupt Pins
 #define ACCL_INT1Port       GPIO_PORTB_BASE
 #define ACCL_INT2Port       GPIO_PORTE_BASE
 #define ACCL_INT1           GPIO_PIN_4

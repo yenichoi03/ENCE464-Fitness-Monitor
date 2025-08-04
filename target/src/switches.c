@@ -17,6 +17,12 @@
 #include "inc/tm4c123gh6pm.h"  // Board specific defines (for PF0)
 #include "switches.h"
 
+// SW1
+#define SW1_PERIPH  SYSCTL_PERIPH_GPIOA
+#define SW1_PORT_BASE  GPIO_PORTA_BASE
+#define SW1_PIN  GPIO_PIN_7
+#define SW1_NORMAL  false
+#define NUM_SW_POLLS 3
 
 // *******************************************************
 // Globals to module

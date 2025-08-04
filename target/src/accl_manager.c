@@ -26,8 +26,6 @@
 #include "acc.h"
 #include "i2c_driver.h"
 
-
-
 #include "accl_manager.h"
 
 
@@ -51,7 +49,7 @@ vector3_t getAcclData(void);
  *      Global functions
  *******************************************/
 // Init the library
-void acclInit(void)
+void initAccl(void)
 {
     initAcclChip(); // Init the chip over I2C
 
@@ -61,19 +59,8 @@ void acclInit(void)
 }
 
 
-
-// Run periodically to store acceleration
-// void acclProcess(void)
-// {
-//     acceleration = getAcclData();
-
-//     runningAverageAdd(xAvg,acceleration.x);
-//     runningAverageAdd(yAvg,acceleration.y);
-//     runningAverageAdd(zAvg,acceleration.z);
-// }
-
 // Return the acceleration
-vector3_t acclGet(void)
+vector3_t getAccl(void)
 {
     vector3_t acceleration;
 
@@ -99,25 +86,20 @@ void initAcclChip(void)
 {
     char    toAccl[] = {0, 0};  // parameter, value
 
-    /*
-    * Enable I2C Peripheral
-    */
+    
+    //Enable I2C Peripheral
     SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOB);
     SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOE);
     SysCtlPeripheralEnable(SYSCTL_PERIPH_I2C0);
     SysCtlPeripheralReset(SYSCTL_PERIPH_I2C0);
 
-    /*
-    * Set I2C GPIO pins
-    */
+    // Set I2C GPIO pins
     GPIOPinTypeI2C(I2CSDAPort, I2CSDA_PIN);
     GPIOPinTypeI2CSCL(I2CSCLPort, I2CSCL_PIN);
     GPIOPinConfigure(I2CSCL);
     GPIOPinConfigure(I2CSDA);
 
-    /*
-    * Setup I2C
-    */
+    // Setup I2C
     I2CMasterInitExpClk(I2C0_BASE, SysCtlClockGet(), true);
 
     GPIOPinTypeGPIOInput(ACCL_INT2Port, ACCL_INT2);

@@ -1,18 +1,18 @@
-/*
- * accl_manager.h
- *
- *  Created on: 23/03/2022
- *      Author: Matt Suter
- *
- *  FitnessThur9-1
- */
-
 #ifndef ACCL_MANAGER_H_
 #define ACCL_MANAGER_H_
 
-#include "average.h"
+// *******************************************************
+// accl_manager.h
+//
+// Manages accelerometer (x, y,z) data collection.
+// ENCE464-FitnessMonitor
+//
+// Author: Matt Suter
+//
+// *******************************************************
 
-#include <stdint.h> // needed to init the vector type
+#include <stdint.h> 
+#include "average.h"
 
 #define ACCL_BUFF_SIZE 10
 
@@ -22,8 +22,10 @@ typedef struct{
     int16_t z;
 } vector3_t;
 
-void acclInit(void);        // set up library
-vector3_t acclGet(void);   // Return acceleration vector
+// Initialises and configures the pins on accelerometer chip and the mean accelerometer values to ACCL_BUFF_SIZE
+void initAccl(void);       
 
+// Return the current acceleration vector
+vector3_t getAccl(void);   
 
 #endif /* ACCL_MANAGER_H_ */

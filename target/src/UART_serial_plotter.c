@@ -27,7 +27,7 @@
 #include "utils/ustdlib.h"
 
 
-#include "serial_sender.h"
+#include "UART_serial_plotter.h"
 
 
 //********************************************************
@@ -43,6 +43,7 @@
 #define UART_USB_GPIO_PIN_RX    GPIO_PIN_0
 #define UART_USB_GPIO_PIN_TX    GPIO_PIN_1
 #define UART_USB_GPIO_PINS      UART_USB_GPIO_PIN_RX | UART_USB_GPIO_PIN_TX
+
 //--Circular Buffer
 
 
@@ -56,7 +57,7 @@ static char sendStr[MAX_SERIAL_STR_LEN + 1];
  *******************************************/
 
 // Init this library
-void SerialInit (void)
+void initSerial(void)
 {
     //
     // Enable GPIO port A which is used for UART0 pins.
@@ -80,7 +81,7 @@ void SerialInit (void)
 
 
 // Send a string over serial
-void SerialSend (char *pucBuffer)
+void sendSerial(char *pucBuffer)
 {
     // Loop while there are more characters to send.
     while(*pucBuffer)
@@ -94,9 +95,9 @@ void SerialSend (char *pucBuffer)
 
 
 // Plot four values over serial
-void SerialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
+void plotSerial(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
 {
     usprintf(sendStr, "%d, %d, %d, %d\n", value1, value2, value3, value4);
-    SerialSend(sendStr);
+    sendSerial(sendStr);
 }
 

@@ -1,20 +1,19 @@
-/*
- * display_manager.h
- *
- *  Created on: 10/04/2022
- *      Author: Matthew Suter, Tim Preston-Marshall, Daniel Rabbidge
- *
- *  FitnessThur9-1
- */
-
 #ifndef STEP_COUNTER_MAIN_H_
 #define STEP_COUNTER_MAIN_H_
 
-#define M_PER_STEP 9/10
-#define MAX_STR_LEN 16
+// *******************************************************
+// i2c_driver.h
+//
+// Includes device state management, display modes, units, 
+// and constants used throughout the source code.
+// ENCE464-FitnessMonitor
+//
+// Author: Yeni Choi, Seamus Tanner, Shenal Herath 
+//
+// *******************************************************
 
-#define DEBUG_STEP_INCREMENT 100
-#define DEBUG_STEP_DECREMENT 500
+#define MAX_STR_LEN 16
+#define M_PER_STEP 9/10
 
 typedef enum {
     DISPLAY_STEPS = 0,

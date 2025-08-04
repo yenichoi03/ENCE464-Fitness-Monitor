@@ -66,6 +66,12 @@
 
 #define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
 
+#define M_PER_STEP 9/10
+#define MAX_STR_LEN 16
+
+#define DEBUG_STEP_INCREMENT 100
+#define DEBUG_STEP_DECREMENT 500
+
 /*******************************************
  *      Local prototypes
  *******************************************/
@@ -155,7 +161,7 @@ void IOTask(void *pvParameters)
 
 void acclTask(void *pvParameters)
 {   
-    acclInit();    
+    initAccl();    
     vector3_t acc;
     uint8_t stepHigh = false;
     TickType_t xLastWakeTime;
@@ -166,7 +172,7 @@ void acclTask(void *pvParameters)
 
         xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_HZ);
 
-        acc = acclGet();
+        acc = getAccl();
 
         uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
 
@@ -212,7 +218,7 @@ void serialDebuggingTask(void *pvParameters)
     BaseType_t xWasDelayed;
 
     #ifdef SERIAL_PLOTTING_ENABLED
-        SerialInit ();
+        initSerial();
     #endif // SERIAL_PLOTTING_ENABLED
 
     while (1) {
@@ -223,7 +229,7 @@ void serialDebuggingTask(void *pvParameters)
 
         // Send to USB via serial
         #ifdef SERIAL_PLOTTING_ENABLED
-        SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+        plotSerial(deviceState.stepsTaken, mean.x, mean.y, mean.z);
         #endif // SERIAL_PLOTTING_ENABLED
     }
 }
@@ -239,8 +245,8 @@ void serialDebuggingTask(void *pvParameters)
 int main(void)
 {
     initClock();
-    displayInit();
-    btnInit();
+    initDisplay();
+    initBtn();
     initADC();
 
     deviceState.displayMode = DISPLAY_STEPS;

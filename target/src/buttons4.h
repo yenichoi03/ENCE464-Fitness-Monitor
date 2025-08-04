@@ -2,16 +2,16 @@
 #define BUTTONS_H_
 
 // *******************************************************
-// buttons4.h
+// button4.h
 //
-// Support for a set of FOUR specific buttons on the Tiva/Orbit.
-// ENCE361 sample code.
-// The buttons are:  UP and DOWN (on the Orbit daughterboard) plus
-// LEFT and RIGHT on the Tiva.
+// Provides the interface for configuring the 4 specific
+// buttons on the Tiva/Orbit board. 
+// The buttons are:  UP and DOWN (on the Orbit daughterboard) 
+// plus LEFT and RIGHT on the Tiva.
+// ENCE464-FitnessMonitor
 //
-// P.J. Bones UCECE
-// Last modified:  7.2.2018
-// 
+// Author: P.J. Bones
+//
 // *******************************************************
 
 #include <stdint.h>
@@ -52,24 +52,21 @@ enum butStates {RELEASED = 0, PUSHED, NO_CHANGE};
 // *******************************************************
 // initButtons: Initialise the variables associated with the set of buttons
 // defined by the constants above.
-void
-initButtons (void);
+void initButtons (void);
 
 // *******************************************************
 // updateButtons: Function designed to be called regularly. It polls all
 // buttons once and updates variables associated with the buttons if
 // necessary.  It is efficient enough to be part of an ISR, e.g. from
 // a SysTick interrupt.
-void
-updateButtons (void);
+void updateButtons (void);
 
 // *******************************************************
 // checkButton: Function returns the new button state if the button state
 // (PUSHED or RELEASED) has changed since the last call, otherwise returns
 // NO_CHANGE.  The argument butName should be one of constants in the
 // enumeration butStates, excluding 'NUM_BUTS'. Safe under interrupt.
-uint8_t
-checkButton (uint8_t butName);
+uint8_t checkButton (uint8_t butName);
 
 // Function which returns current button state. Abstracts GPIO function calls for other modules
 bool isDown(uint8_t butName);
