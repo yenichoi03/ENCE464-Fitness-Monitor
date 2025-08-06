@@ -13,7 +13,7 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
-
+#include "average.h"
 //*****************************************************************************
 // Constants
 //*****************************************************************************
@@ -61,7 +61,7 @@ void initADC (void)
 {
     // The ADC0 peripheral must be enabled for configuration and use.
     SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);
-
+    
     // Wait for the peripheral to finish enabling before doing anything else
     while(!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0)) {
         continue;
