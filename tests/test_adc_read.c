@@ -241,6 +241,18 @@ void test_adc_isr_writes_adc_value_to_correct_average_object(void)
 
 }
 
+void test_given_vals_pushed_on_ADC_buffer_value_read_correct(void)
+{
+    // Arrange
+    initADC();
+    runningAverageAdd(Avg, 10);
+    runningAverageAdd(Avg, 10);
+    // Act 
+    readADC();
+    // Assert
+    TEST_ASSERT_EQUAL(10, getRunningAverage_fake.return_val);
+}
+
 
 /* Test cases - readADC */
 
