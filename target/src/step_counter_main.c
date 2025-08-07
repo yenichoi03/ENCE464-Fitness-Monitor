@@ -46,14 +46,15 @@
  * Constants and types
  **********************************************************/
 #define RATE_SYSTICK_HZ 1000
-#define RATE_IO_HZ 75
-#define RATE_ACCL_HZ 200
-#define RATE_DISPLAY_UPDATE_HZ 5
-#define FLASH_MESSAGE_TIME 3/2 // seconds
 
-#ifdef SERIAL_PLOTTING_ENABLED
-#define RATE_SERIAL_PLOT_HZ 100
-#endif // SERIAL_PLOTTING_ENABLED
+#define FLASH_MESSAGE_TIME 3/2 // seconds
+#define RATE_IO_PERIOD RATE_SYSTICK_HZ / RATE_IO_HZ
+#define RATE_ACCL_PERIOD RATE_SYSTICK_HZ / RATE_ACCL_HZ
+#define RATE_DISPLAY_PERIOD RATE_SYSTICK_HZ / RATE_DISPLAY_HZ
+
+// #ifdef SERIAL_PLOTTING_ENABLED
+#define RATE_SERIAL_PLOT_PERIOD RATE_SYSTICK_HZ / RATE_SERIAL_PLOT_HZ
+// #endif // SERIAL_PLOTTING_ENABLED
 
 
 #define STEP_GOAL_ROUNDING 100
@@ -123,7 +124,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
 // Flash a message onto the screen, overriding everything else
 void flashMessage(char* toShow)
 {
-    deviceState.flashTicksLeft = RATE_DISPLAY_UPDATE_HZ * FLASH_MESSAGE_TIME; // This sets flashTicksLeft to the number of update ticks before the message disappears. 
+    deviceState.flashTicksLeft = RATE_DISPLAY_HZ * FLASH_MESSAGE_TIME; // This sets flashTicksLeft to the number of update ticks before the message disappears. 
 
     uint8_t i = 0;
     while (toShow[i] != '\0' && i < MAX_STR_LEN) { // Sets a buffer to show the characters in the message
@@ -139,12 +140,12 @@ void flashMessage(char* toShow)
 
 void IOTask(void *pvParameters)
 {   TickType_t xLastWakeTime;
-    BaseType_t xWasDelayed;
+    // BaseType_t xWasDelayed;
     xLastWakeTime = xTaskGetTickCount();
 
     while(1) {
         //            updateSwitch();
-        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_IO_HZ);
+        /*xWasDelayed =*/xTaskDelayUntil(&xLastWakeTime, RATE_IO_PERIOD);
         btnUpdateState(&deviceState);
         pollADC();
 
@@ -163,12 +164,12 @@ void acclTask(void *pvParameters)
     vector3_t acc;
     uint8_t stepHigh = false;
     TickType_t xLastWakeTime;
-    BaseType_t xWasDelayed;
+    // BaseType_t xWasDelayed;
 
     xLastWakeTime = xTaskGetTickCount();
     while(1) {
 
-        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_HZ);
+        /*xWasDelayed =*/ xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_PERIOD);
 
         acc = getAccl();
 
@@ -197,10 +198,10 @@ void acclTask(void *pvParameters)
 void displayTask(void *pvParameters)
 {
     TickType_t xLastWakeTime;
-    BaseType_t xWasDelayed;
+    // BaseType_t xWasDelayed;
     while(1) {
         
-        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_DISPLAY_UPDATE_HZ);
+        /*xWasDelayed =*/ xTaskDelayUntil(&xLastWakeTime, RATE_DISPLAY_PERIOD);
         if (deviceState.flashTicksLeft > 0) {
             deviceState.flashTicksLeft--;
         }
@@ -213,7 +214,7 @@ void displayTask(void *pvParameters)
 void serialDebuggingTask(void *pvParameters)
 {  
     TickType_t xLastWakeTime;
-    BaseType_t xWasDelayed;
+    // BaseType_t xWasDelayed;
 
     #ifdef SERIAL_PLOTTING_ENABLED
         initSerial();
@@ -221,8 +222,7 @@ void serialDebuggingTask(void *pvParameters)
 
     while (1) {
         #ifdef SERIAL_PLOTTING_ENABLED
-        xWasDelayed = xTaskDelayUntil(&xLastWakeTime, RATE_SERIAL_PLOT_HZ);
-        unsigned long lastSerialProcess = 0;
+        xTaskDelayUntil(&xLastWakeTime, RATE_SERIAL_PLOT_PERIOD);
         #endif // SERIAL_PLOTTING_ENABLED
 
         // Send to USB via serial
