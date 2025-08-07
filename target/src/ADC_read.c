@@ -13,16 +13,16 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
-
+#include "average.h"
 //*****************************************************************************
 // Constants
 //*****************************************************************************
-
+#define AVERAGE_BUFFER_SIZE 10
 //*****************************************************************************
 // Static variables
 //*****************************************************************************
 static uint32_t adcValue;
-
+static runningAverage_t* ADCAverage;
 
 //*****************************************************************************
 //
@@ -51,6 +51,8 @@ void ADCIntHandler(void)
 	//
 	// Clean up, clearing the interrupt
 	ADCIntClear(ADC0_BASE, 3);
+
+    runningAverageAdd(ADCAverage, adcValue);
 }
 
 //*****************************************************************************
@@ -95,10 +97,11 @@ void initADC (void)
     //
     // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)
     ADCIntEnable(ADC0_BASE, 3);
+    ADCAverage = initRunningAverage(AVERAGE_BUFFER_SIZE);
 
 }
 
 uint32_t readADC() {
-      return adcValue;
+      return getRunningAverage(ADCAverage);
 }
 
