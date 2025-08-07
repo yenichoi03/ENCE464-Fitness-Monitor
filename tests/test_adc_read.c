@@ -9,7 +9,8 @@ DEFINE_FFF_GLOBALS;
 #include "average_mock.h"
 
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
-
+#define AVG_BUFF_ADDRESS 0x24C // Address of average buffer 
+#define AVERAGE_VALUE 100 // Value input into buffer 
 
 
 /* Helper functions */      
@@ -54,6 +55,7 @@ void* get_ADCIntHandler_Function_pointer()
     reset_fff();
     return adcInt; // This returns the addresss of the ADCIntHandler 
 }
+
 
 /* Custom fakes */
 int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
@@ -229,7 +231,7 @@ void test_adc_isr_writes_adc_value_to_correct_average_object(void)
 {
     //Arrange
     void (*ADCIntHandler)(void) = get_ADCIntHandler_Function_pointer();
-    runningAverage_t* Avg = (runningAverage_t*)10;
+    runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
     given_adc_initialised_with_average_ptr(Avg);
 
     //Act
@@ -237,22 +239,37 @@ void test_adc_isr_writes_adc_value_to_correct_average_object(void)
     ADCIntHandler();
 
     //Assert
-    TEST_ASSERT_EQUAL(10, runningAverageAdd_fake.arg0_val);
+    TEST_ASSERT_EQUAL(AVG_BUFF_ADDRESS, runningAverageAdd_fake.arg0_val);
 
-}
-
-void test_given_vals_pushed_on_ADC_buffer_value_read_correct(void)
-{
-    // Arrange
-    initADC();
-    runningAverageAdd(Avg, 10);
-    runningAverageAdd(Avg, 10);
-    // Act 
-    readADC();
-    // Assert
-    TEST_ASSERT_EQUAL(10, getRunningAverage_fake.return_val);
 }
 
 
 /* Test cases - readADC */
 
+void test_given_vals_pushed_to_ADC_buffer_object_read_from_correct(void)
+{
+    // Arrange
+    runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
+    given_adc_initialised_with_average_ptr(Avg);
+    // Act 
+
+    uint32_t value = readADC();
+    // Assert
+
+    TEST_ASSERT_EQUAL(AVG_BUFF_ADDRESS, getRunningAverage_fake.arg0_val);
+}
+
+void test_given_vals_pushed_to_ADC_buffer_vals_read_correct(void)
+{
+    // Arrange
+    runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
+    given_adc_initialised_with_average_ptr(Avg);
+
+    int32_t value = AVERAGE_VALUE;
+    runningAverageAdd(Avg, value);
+    // Act
+    readADC();
+
+    // Assert 
+    TEST_ASSERT_EQUAL(AVERAGE_VALUE, getRunningAverage_fake.return_val);
+}
