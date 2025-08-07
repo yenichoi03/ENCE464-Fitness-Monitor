@@ -10,6 +10,8 @@ DEFINE_FFF_GLOBALS;
 
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
 
+
+
 /* Helper functions */      
 void reset_fff(void)
 {
@@ -45,13 +47,13 @@ void given_adc_initialised_with_average_ptr(runningAverage_t* ptr)
     reset_fff();
 }
 
-// void given_adc_initialised_ptr(runningAverage_t* ptr)
-// {
-//     initRunningAverage_fake.return_val = ptr;
-//     initADC();
-//     reset_fff();
-// }
-
+void* get_ADCIntHandler_Function_pointer()
+{
+    initADC();
+    void(*adcInt)(void) = ADCIntRegister_fake.arg2_val;
+    reset_fff();
+    return adcInt; // This returns the addresss of the ADCIntHandler 
+}
 
 /* Custom fakes */
 int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
@@ -67,6 +69,7 @@ int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
 /* Unity setup and teardown */
 void setUp(void)
 {
+
     reset_fff();
 }
 
@@ -124,10 +127,11 @@ void test_adc_init_enables_adc_sequence(void)
 }
 
 void test_adc_init_registers_adc_interrupt(void)
-{
+{   
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
     // Act
+    
     initADC();
-
     // Assert
     TEST_ASSERT_EQUAL(1, ADCIntRegister_fake.call_count);
     TEST_ASSERT_EQUAL(ADC0_BASE, ADCIntRegister_fake.arg0_val);
@@ -189,6 +193,7 @@ void test_adc_poll_triggers_adc(void)
 void test_adc_int_handler_calls_int_clear()
 {
     // Act
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
     ADCIntHandler();
     
     // Assert
@@ -198,6 +203,7 @@ void test_adc_int_handler_calls_int_clear()
 void test_adc_isr_reads_correct_channel()
 {
     //Act
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
     ADCIntHandler();
 
     //Assert
@@ -208,9 +214,11 @@ void test_adc_isr_reads_correct_channel()
 void test_adc_isr_write_correct_value_to_buffer(void)
 {
     //Arrange
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
     ADCSequenceDataGet_fake.custom_fake=ADCSequenceDataGet_fake_adc_value;
 
     //Act
+
     ADCIntHandler();
     
     //Assert
@@ -220,10 +228,12 @@ void test_adc_isr_write_correct_value_to_buffer(void)
 void test_adc_isr_writes_adc_value_to_correct_average_object(void) 
 {
     //Arrange
+    void (*ADCIntHandler)(void) = get_ADCIntHandler_Function_pointer();
     runningAverage_t* Avg = (runningAverage_t*)10;
     given_adc_initialised_with_average_ptr(Avg);
 
     //Act
+    
     ADCIntHandler();
 
     //Assert
