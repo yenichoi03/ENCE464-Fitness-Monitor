@@ -37,7 +37,8 @@
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
-#include "freertos.h"
+// #include "freertos.h"
+#include "FreeRTOS.h"
 #include "task.h"
 
 #include "step_counter_main.h"
