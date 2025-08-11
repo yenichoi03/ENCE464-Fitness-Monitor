@@ -262,14 +262,10 @@ void test_given_vals_pushed_to_ADC_buffer_object_read_from_correct(void)
 void test_given_vals_pushed_to_ADC_buffer_vals_read_correct(void)
 {
     // Arrange
-    runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
-    given_adc_initialised_with_average_ptr(Avg);
-
-    int32_t value = AVERAGE_VALUE;
-    runningAverageAdd(Avg, value);
+    getRunningAverage_fake.return_val = AVERAGE_VALUE;
+    
     // Act
-    readADC();
-
+    
     // Assert 
-    TEST_ASSERT_EQUAL(AVERAGE_VALUE, getRunningAverage_fake.return_val);
+    TEST_ASSERT_EQUAL(AVERAGE_VALUE, readADC());
 }
