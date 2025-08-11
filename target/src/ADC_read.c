@@ -10,9 +10,6 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "inc/hw_memmap.h"
-#include "driverlib/adc.h"
-#include "driverlib/sysctl.h"
 #include "average.h"
 #include "adc_hal.h"
 //*****************************************************************************

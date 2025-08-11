@@ -1,7 +1,6 @@
 #ifndef ADC_HAL_H
 #define ADC_HAL_H
 
-#include <stdint.h>
 
 #define ADC_ID 0
 

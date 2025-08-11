@@ -2,11 +2,13 @@
  * Hardward implementation for the ADC functionality associated 
  * with the tiva board.
  */
-#include "adc_hal.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stdio.h>
 #include "inc/hw_memmap.h"
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
-#include <stdio.h>
+#include "adc_hal.h"
 
 static adc_complete_callback_t adcUserCallback = NULL;
 
