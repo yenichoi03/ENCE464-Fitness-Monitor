@@ -9,9 +9,6 @@
 
 
 
-
-
-
 void adc_hal_register(uint8_t id, adc_complete_callback_t callback)
 {
     if (id == 0) {
@@ -40,6 +37,20 @@ void adc_hal_register(uint8_t id, adc_complete_callback_t callback)
 
         // Since sample sequence 3 is now configured, it must be enabled.
         ADCSequenceEnable(ADC0_BASE, 3);
-         
+
+        //
+        // Register the interrupt handler
+        ADCIntRegister (ADC0_BASE, 3, ADCIntHandler);
+    
+        //
+        // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)
+        ADCIntEnable(ADC0_BASE, 3);
     } 
+}
+
+void adc_hal_start_conversion(uint8_t id) 
+{
+    if (id==0) {
+        ADCProcessorTrigger(ADC0_BASE, 3);
+    }
 }
