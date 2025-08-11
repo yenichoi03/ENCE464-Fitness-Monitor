@@ -43,7 +43,7 @@ void pollADC(void)
 // The handler for the ADC conversion complete interrupt.
 //
 //*****************************************************************************
-void ADCIntHandler(void)
+static void ADCIntHandler(void)
 {
 	// Get the single sample from ADC0.  ADC_BASE is defined in
 	// inc/hw_memmap.h
@@ -63,7 +63,7 @@ void initADC (void)
 {
     // The ADC0 peripheral must be enabled for configuration and use.
     SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);
-
+    
     // Wait for the peripheral to finish enabling before doing anything else
     while(!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0)) {
         continue;
@@ -93,12 +93,11 @@ void initADC (void)
     //
     // Register the interrupt handler
     ADCIntRegister (ADC0_BASE, 3, ADCIntHandler);
-
+    
     //
     // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)
     ADCIntEnable(ADC0_BASE, 3);
     ADCAverage = initRunningAverage(AVERAGE_BUFFER_SIZE);
-
 }
 
 uint32_t readADC() {

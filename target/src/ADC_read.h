@@ -14,7 +14,7 @@
 #include <stdint.h>
 
 // ADC interrupt handler 
-void ADCIntHandler(void);
+// void ADCIntHandler(void);
 
 // Initialise the ADC hardware and interrupt setup 
 void initADC (void);

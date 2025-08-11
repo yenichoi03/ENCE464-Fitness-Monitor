@@ -10,3 +10,4 @@ DEFINE_FAKE_VOID_FUNC(ADCSequenceConfigure, uint32_t, uint32_t, uint32_t, uint32
 DEFINE_FAKE_VOID_FUNC(ADCSequenceEnable, uint32_t, uint32_t);
 DEFINE_FAKE_VOID_FUNC(ADCIntRegister, uint32_t, uint32_t, void_function_ptr_type);
 DEFINE_FAKE_VOID_FUNC(ADCIntEnable, uint32_t, uint32_t);
+

@@ -9,6 +9,9 @@ DEFINE_FFF_GLOBALS;
 #include "average_mock.h"
 
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
+#define AVG_BUFF_ADDRESS 0x24C // Address of average buffer 
+#define AVERAGE_VALUE 100 // Value input into buffer 
+
 
 /* Helper functions */      
 void reset_fff(void)
@@ -38,6 +41,22 @@ void assert_f1_called_before_f2(void* f1, void* f2)
     TEST_ASSERT(i_f1 < i_f2);
 }
 
+void given_adc_initialised_with_average_ptr(runningAverage_t* ptr)
+{
+    initRunningAverage_fake.return_val = ptr;
+    initADC();
+    reset_fff();
+}
+
+void* get_ADCIntHandler_Function_pointer()
+{
+    initADC();
+    void(*adcInt)(void) = ADCIntRegister_fake.arg2_val;
+    reset_fff();
+    return adcInt; // This returns the addresss of the ADCIntHandler 
+}
+
+
 /* Custom fakes */
 int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
                                   uint32_t *arg2)
@@ -48,9 +67,11 @@ int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
     return 0;
 }
 
+
 /* Unity setup and teardown */
 void setUp(void)
 {
+
     reset_fff();
 }
 
@@ -108,10 +129,11 @@ void test_adc_init_enables_adc_sequence(void)
 }
 
 void test_adc_init_registers_adc_interrupt(void)
-{
+{   
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
     // Act
+    
     initADC();
-
     // Assert
     TEST_ASSERT_EQUAL(1, ADCIntRegister_fake.call_count);
     TEST_ASSERT_EQUAL(ADC0_BASE, ADCIntRegister_fake.arg0_val);
@@ -151,16 +173,99 @@ void test_adc_init_initialises_average(void)
     // Assert
     // TODO: assert that the average initialisation function is called once
     // TODO: assert that the first argument passed is the correct buffer size
+    TEST_ASSERT_EQUAL(1,initRunningAverage_fake.call_count);
+    TEST_ASSERT_EQUAL(10,initRunningAverage_fake.arg0_val);
+
 }
 
 /* Test cases - pollADC */
 void test_adc_poll_triggers_adc(void)
 {
     // Act
-    
+    pollADC();
+
     // Assert
+    TEST_ASSERT_EQUAL(1,ADCProcessorTrigger_fake.call_count);
+    TEST_ASSERT_EQUAL(ADC0_BASE,ADCProcessorTrigger_fake.arg0_val);
+    TEST_ASSERT_EQUAL(3,ADCProcessorTrigger_fake.arg1_val);
 }
 
+
 /* Test cases - ADCIntHandler */
+void test_adc_int_handler_calls_int_clear()
+{
+    // Act
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
+    ADCIntHandler();
+    
+    // Assert
+    TEST_ASSERT_EQUAL(1,ADCIntClear_fake.call_count);
+}
+
+void test_adc_isr_reads_correct_channel()
+{
+    //Act
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
+    ADCIntHandler();
+
+    //Assert
+    TEST_ASSERT_EQUAL(ADC0_BASE, ADCSequenceDataGet_fake.arg0_val);
+    TEST_ASSERT_EQUAL(3, ADCSequenceDataGet_fake.arg1_val);
+}
+
+void test_adc_isr_write_correct_value_to_buffer(void)
+{
+    //Arrange
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
+    ADCSequenceDataGet_fake.custom_fake=ADCSequenceDataGet_fake_adc_value;
+
+    //Act
+
+    ADCIntHandler();
+    
+    //Assert
+    TEST_ASSERT_EQUAL(FAKE_ADC_VALUE, *ADCSequenceDataGet_fake.arg2_val);
+}
+
+void test_adc_isr_writes_adc_value_to_correct_average_object(void) 
+{
+    //Arrange
+    void (*ADCIntHandler)(void) = get_ADCIntHandler_Function_pointer();
+    runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
+    given_adc_initialised_with_average_ptr(Avg);
+
+    //Act
+    
+    ADCIntHandler();
+
+    //Assert
+    TEST_ASSERT_EQUAL(AVG_BUFF_ADDRESS, runningAverageAdd_fake.arg0_val);
+
+}
+
 
 /* Test cases - readADC */
+
+void test_given_vals_pushed_to_ADC_buffer_object_read_from_correct(void)
+{
+    // Arrange
+    runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
+    given_adc_initialised_with_average_ptr(Avg);
+    // Act 
+
+    uint32_t value = readADC();
+    // Assert
+
+    TEST_ASSERT_EQUAL(AVG_BUFF_ADDRESS, getRunningAverage_fake.arg0_val);
+}
+
+void test_given_vals_pushed_to_ADC_buffer_vals_read_correct(void)
+{
+    // Arrange
+    getRunningAverage_fake.return_val = AVERAGE_VALUE;
+    
+    // Act
+    
+    // Assert 
+    TEST_ASSERT_EQUAL(AVERAGE_VALUE, readADC());
+}
