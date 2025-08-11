@@ -14,6 +14,7 @@
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
 #include "average.h"
+#include "adc_hal.h"
 //*****************************************************************************
 // Constants
 //*****************************************************************************
@@ -24,16 +25,12 @@
 static uint32_t adcValue;
 static runningAverage_t* ADCAverage;
 
-//*****************************************************************************
-//
-// The interrupt handler for the for SysTick interrupt.
-//
-//*****************************************************************************
+
 void pollADC(void)
 {
     // Initiate a conversion
     //
-    ADCProcessorTrigger(ADC0_BASE, 3);
+    adc_hal_start_conversion(ADC_ID);
 }
 
 //*****************************************************************************
@@ -41,17 +38,12 @@ void pollADC(void)
 // The handler for the ADC conversion complete interrupt.
 //
 //*****************************************************************************
-static void ADCIntHandler(void)
+static void adcValueCallback(uint32_t value)
 {
-	// Get the single sample from ADC0.  ADC_BASE is defined in
-	// inc/hw_memmap.h
-	ADCSequenceDataGet(ADC0_BASE, 3, &adcValue);
-	//
-	// Clean up, clearing the interrupt
-	ADCIntClear(ADC0_BASE, 3);
-
+    adcValue = value;
     runningAverageAdd(ADCAverage, adcValue);
 }
+
 
 //*****************************************************************************
 // Initialisation functions for the ADC
@@ -61,7 +53,7 @@ void initADC (void)
 {
     // Initialise the running average buffer for the ADC
     ADCAverage = initRunningAverage(AVERAGE_BUFFER_SIZE);
-    
+    adc_hal_register(ADC_ID, adcValueCallback);
 }
 
 uint32_t readADC() {

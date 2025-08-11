@@ -6,7 +6,21 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/adc.h"
 #include "driverlib/sysctl.h"
+#include <stdio.h>
 
+static adc_complete_callback_t adcUserCallback = NULL;
+
+
+static void ADCIntHandler(void)
+{
+    uint32_t value;
+    ADCSequenceDataGet(ADC0_BASE, 3, &value);
+    ADCIntClear(ADC0_BASE,3);
+
+    if (adcUserCallback) {
+        adcUserCallback(value);
+    }
+}
 
 
 void adc_hal_register(uint8_t id, adc_complete_callback_t callback)
@@ -45,6 +59,8 @@ void adc_hal_register(uint8_t id, adc_complete_callback_t callback)
         //
         // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)
         ADCIntEnable(ADC0_BASE, 3);
+
+        adcUserCallback = callback;
     } 
 }
 
