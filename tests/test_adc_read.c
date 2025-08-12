@@ -12,7 +12,7 @@ DEFINE_FFF_GLOBALS;
 #define FAKE_ADC_VALUE 0xFACCEADC // No K's in hex
 #define AVG_BUFF_ADDRESS 0x24C // Address of average buffer 
 #define AVERAGE_VALUE 100 // Value input into buffer 
-#define ADC_ID Id1
+#define ADC_ID Id0
 
 /* Helper functions */      
 void reset_fff(void)

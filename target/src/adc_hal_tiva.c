@@ -10,48 +10,62 @@
 #include "driverlib/sysctl.h"
 #include "adc_hal.h"
 
+typedef void (*adc_int_handler_t)(void);
+
 typedef struct {
     uint32_t base;
     uint32_t periph;
+    adc_int_handler_t intHandler;
 } adc_config_t;
 
 static adc_complete_callback_t adcUserCallback = NULL;
 static adc_config_t adcConfig;
 
-adc_config_t* ADCSelect(id_t adcID, adc_config_t *adcConfig)
-{
-    
-    switch (adcID) {
-        case 0:
-            adcConfig->base = ADC0_BASE;
-            adcConfig->periph = SYSCTL_PERIPH_ADC0;
-            break;
-        case 1:
-            adcConfig->base = ADC1_BASE;
-            adcConfig->periph = SYSCTL_PERIPH_ADC1;
-            break;
-        default:
-            printf("Invalid id for ADC registration");
-            adcConfig->base = 0;
-            adcConfig->periph = 0;
-            break;
-    }
-
-    return adcConfig;
-}
-
-static void ADCIntHandler(void)
+static void ADC0IntHandler(void)
 {
     uint32_t value;
-    ADCSelect(adcID, &adcConfig);
-    ADCSequenceDataGet(adcConfig.base, 3, &value);
-    ADCIntClear(adcConfig.base,3);
+    ADCSequenceDataGet(ADC0_BASE, 3, &value);
+    ADCIntClear(ADC0_BASE, 3);
 
     if (adcUserCallback) {
         adcUserCallback(value);
     }
 }
 
+static void ADC1IntHandler(void)
+{
+    uint32_t value;
+    ADCSequenceDataGet(ADC1_BASE, 3, &value);
+    ADCIntClear(ADC1_BASE, 3);
+
+    if (adcUserCallback) {
+        adcUserCallback(value);
+    }
+}
+
+adc_config_t* ADCSelect(id_t adcID, adc_config_t *adcConfig)
+{
+    switch (adcID) {
+        case 0:
+            adcConfig->base = ADC0_BASE;
+            adcConfig->periph = SYSCTL_PERIPH_ADC0;
+            adcConfig->intHandler = ADC0IntHandler;
+            break;
+        case 1:
+            adcConfig->base = ADC1_BASE;
+            adcConfig->periph = SYSCTL_PERIPH_ADC1;
+            adcConfig->intHandler = ADC1IntHandler;
+            break;
+        default:
+            printf("Invalid id for ADC registration");
+            adcConfig->base = 0;
+            adcConfig->periph = 0;
+            adcConfig->intHandler = NULL;
+            break;
+    }
+
+    return adcConfig;
+}
 
 void adc_hal_register(id_t adcID, adc_complete_callback_t callback)
 {
@@ -86,7 +100,7 @@ void adc_hal_register(id_t adcID, adc_complete_callback_t callback)
 
     //
     // Register the interrupt handler
-    ADCIntRegister (adcConfig.base, 3, ADCIntHandler);
+    ADCIntRegister(adcConfig.base, 3, adcConfig.intHandler);
 
     //
     // Enable interrupts for ADC0 sequence 3 (clears any outstanding interrupts)

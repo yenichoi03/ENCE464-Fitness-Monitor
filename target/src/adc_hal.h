@@ -8,7 +8,6 @@ typedef enum {
     Id1
 } id_t;
 
-static id_t adcID = Id1;
 /** 
  * The callback function to perform the ADC Interrupt Service Routine
  */

@@ -21,6 +21,7 @@
 //*****************************************************************************
 static uint32_t adcValue;
 static runningAverage_t* ADCAverage;
+static id_t adcID = Id0;
 
 void pollADC(void)
 {
