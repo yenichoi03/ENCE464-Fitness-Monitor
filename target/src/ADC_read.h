@@ -17,7 +17,7 @@
 // void ADCIntHandler(void);
 
 // Initialise the ADC hardware and interrupt setup 
-void initADC (void);
+void initADC(void);
 
 // Called periodically at high frequency to initiate a conversion
 void pollADC(void);         

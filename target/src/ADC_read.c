@@ -22,12 +22,11 @@
 static uint32_t adcValue;
 static runningAverage_t* ADCAverage;
 
-
 void pollADC(void)
 {
     // Initiate a conversion
     //
-    adc_hal_start_conversion(ADC_ID);
+    adc_hal_start_conversion(adcID);
 }
 
 //*****************************************************************************
@@ -46,11 +45,11 @@ static void adcValueCallback(uint32_t value)
 // Initialisation functions for the ADC
 //*****************************************************************************
 
-void initADC (void)
+void initADC(void)
 {
     // Initialise the running average buffer for the ADC
     ADCAverage = initRunningAverage(AVERAGE_BUFFER_SIZE);
-    adc_hal_register(ADC_ID, adcValueCallback);
+    adc_hal_register(adcID, adcValueCallback);
 }
 
 uint32_t readADC() {
