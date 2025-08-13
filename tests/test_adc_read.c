@@ -12,7 +12,6 @@ DEFINE_FFF_GLOBALS;
 #define AVG_BUFF_ADDRESS 0x24C // Address of average buffer 
 #define AVERAGE_VALUE 100 // Value input into buffer 
 
-
 /* Helper functions */      
 void reset_fff(void)
 {
@@ -48,14 +47,13 @@ void given_adc_initialised_with_average_ptr(runningAverage_t* ptr)
     reset_fff();
 }
 
-void* get_ADCIntHandler_Function_pointer()
+void* get_ADCIntHandler_function_pointer()
 {
     initADC();
-    void(*adcInt)(void) = ADCIntRegister_fake.arg2_val;
+    void(*ADCIntHandler)(void) = ADCIntRegister_fake.arg2_val;
     reset_fff();
-    return adcInt; // This returns the addresss of the ADCIntHandler 
+    return ADCIntHandler; // This returns the addresss of the ADCIntHandler 
 }
-
 
 /* Custom fakes */
 int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
@@ -71,7 +69,6 @@ int32_t ADCSequenceDataGet_fake_adc_value(uint32_t arg0, uint32_t arg1,
 /* Unity setup and teardown */
 void setUp(void)
 {
-
     reset_fff();
 }
 
@@ -80,66 +77,6 @@ void tearDown(void)
     
 }
 
-/* Test cases - initADC */
-void test_adc_init_enables_adc(void)
-{
-    // Act
-    initADC();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1, SysCtlPeripheralEnable_fake.call_count);
-    TEST_ASSERT_EQUAL(SYSCTL_PERIPH_ADC0, SysCtlPeripheralEnable_fake.arg0_val);
-}
-
-void test_adc_init_initialises_adc_sequence(void)
-{
-    // Act
-    initADC();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1, ADCSequenceConfigure_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC0_BASE, ADCSequenceConfigure_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3, ADCSequenceConfigure_fake.arg1_val);  
-    TEST_ASSERT_EQUAL(ADC_TRIGGER_PROCESSOR, ADCSequenceConfigure_fake.arg2_val);
-    TEST_ASSERT_EQUAL(0, ADCSequenceConfigure_fake.arg3_val);
-}
-
-void test_adc_init_initialises_adc_sequence_step(void)
-{
-    // Act
-    initADC();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1, ADCSequenceStepConfigure_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC0_BASE, ADCSequenceStepConfigure_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3, ADCSequenceStepConfigure_fake.arg1_val);  
-    TEST_ASSERT_EQUAL(0, ADCSequenceStepConfigure_fake.arg2_val);
-    TEST_ASSERT_EQUAL((ADC_CTL_CH0 | ADC_CTL_IE | ADC_CTL_END), ADCSequenceStepConfigure_fake.arg3_val);
-}
-
-void test_adc_init_enables_adc_sequence(void)
-{
-    // Act
-    initADC();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1, ADCSequenceEnable_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC0_BASE, ADCSequenceEnable_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3, ADCSequenceEnable_fake.arg1_val);  
-}
-
-void test_adc_init_registers_adc_interrupt(void)
-{   
-    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
-    // Act
-    
-    initADC();
-    // Assert
-    TEST_ASSERT_EQUAL(1, ADCIntRegister_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC0_BASE, ADCIntRegister_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3, ADCIntRegister_fake.arg1_val);  
-    TEST_ASSERT_EQUAL(ADCIntHandler, ADCIntRegister_fake.arg2_val);
-}
 
 void test_adc_init_enables_adc_before_other_adc_operations(void)
 {
@@ -152,17 +89,6 @@ void test_adc_init_enables_adc_before_other_adc_operations(void)
     assert_f1_called_before_f2((void*)SysCtlPeripheralEnable, (void*)ADCSequenceEnable);
     assert_f1_called_before_f2((void*)SysCtlPeripheralEnable, (void*)ADCIntRegister);
     assert_f1_called_before_f2((void*)SysCtlPeripheralEnable, (void*)ADCIntEnable);
-}
-
-void test_adc_init_enables_adc_interrupt(void)
-{
-    // Act
-    initADC();
-    
-    // Assert
-    TEST_ASSERT_EQUAL(1, ADCIntEnable_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC0_BASE, ADCIntEnable_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3, ADCIntEnable_fake.arg1_val);  
 }
 
 void test_adc_init_initialises_average(void)
@@ -178,49 +104,25 @@ void test_adc_init_initialises_average(void)
 
 }
 
-/* Test cases - pollADC */
-void test_adc_poll_triggers_adc(void)
-{
-    // Act
-    pollADC();
-
-    // Assert
-    TEST_ASSERT_EQUAL(1,ADCProcessorTrigger_fake.call_count);
-    TEST_ASSERT_EQUAL(ADC0_BASE,ADCProcessorTrigger_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3,ADCProcessorTrigger_fake.arg1_val);
-}
-
 
 /* Test cases - ADCIntHandler */
 void test_adc_int_handler_calls_int_clear()
 {
     // Act
-    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_function_pointer();
     ADCIntHandler();
     
     // Assert
     TEST_ASSERT_EQUAL(1,ADCIntClear_fake.call_count);
 }
 
-void test_adc_isr_reads_correct_channel()
-{
-    //Act
-    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
-    ADCIntHandler();
-
-    //Assert
-    TEST_ASSERT_EQUAL(ADC0_BASE, ADCSequenceDataGet_fake.arg0_val);
-    TEST_ASSERT_EQUAL(3, ADCSequenceDataGet_fake.arg1_val);
-}
-
 void test_adc_isr_write_correct_value_to_buffer(void)
 {
     //Arrange
-    void (*ADCIntHandler)(void)  = get_ADCIntHandler_Function_pointer();
+    void (*ADCIntHandler)(void)  = get_ADCIntHandler_function_pointer();
     ADCSequenceDataGet_fake.custom_fake=ADCSequenceDataGet_fake_adc_value;
 
     //Act
-
     ADCIntHandler();
     
     //Assert
@@ -230,12 +132,11 @@ void test_adc_isr_write_correct_value_to_buffer(void)
 void test_adc_isr_writes_adc_value_to_correct_average_object(void) 
 {
     //Arrange
-    void (*ADCIntHandler)(void) = get_ADCIntHandler_Function_pointer();
+    void (*ADCIntHandler)(void) = get_ADCIntHandler_function_pointer();
     runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
     given_adc_initialised_with_average_ptr(Avg);
 
     //Act
-    
     ADCIntHandler();
 
     //Assert
@@ -251,11 +152,11 @@ void test_given_vals_pushed_to_ADC_buffer_object_read_from_correct(void)
     // Arrange
     runningAverage_t* Avg = (runningAverage_t*)AVG_BUFF_ADDRESS;
     given_adc_initialised_with_average_ptr(Avg);
+    
     // Act 
-
     uint32_t value = readADC();
+    
     // Assert
-
     TEST_ASSERT_EQUAL(AVG_BUFF_ADDRESS, getRunningAverage_fake.arg0_val);
 }
 
@@ -263,8 +164,6 @@ void test_given_vals_pushed_to_ADC_buffer_vals_read_correct(void)
 {
     // Arrange
     getRunningAverage_fake.return_val = AVERAGE_VALUE;
-    
-    // Act
     
     // Assert 
     TEST_ASSERT_EQUAL(AVERAGE_VALUE, readADC());

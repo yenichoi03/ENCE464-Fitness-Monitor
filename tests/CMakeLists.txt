@@ -46,7 +46,18 @@ target_include_directories(test_average PRIVATE ${SRC_DIR})
 add_unity_test(test_adc_read 
     test_adc_read.c
     ${SRC_DIR}/ADC_read.c
+    ${SRC_DIR}/adc_hal_tiva.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/average_mock.c)
 target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+# ADC_hal module 
+add_unity_test(test_adc_hal 
+    test_adc_hal.c
+    ${SRC_DIR}/adc_hal_tiva.c
+    ${SRC_DIR}/ADC_read.c
+    ${MOCKS_DIR}/tiva_mocks/adc_mock.c
+    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+    ${MOCKS_DIR}/average_mock.c)
+target_include_directories(test_adc_hal PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
