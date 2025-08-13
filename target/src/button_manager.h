@@ -12,12 +12,10 @@
 //
 // *******************************************************
 
-#include "step_counter_main.h"
-
 // Init buttons and switch I/O handlers
 void initBtn(void);
 
 // Run at a fixed rate, modifies the device state according to the user's button and switch inputs
-void btnUpdateState(deviceStateInfo_t* deviceStateInfo);
+void btnUpdateState();
 
 #endif /* BUTTON_MANAGER_H_ */

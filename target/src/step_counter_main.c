@@ -33,7 +33,7 @@
 #include "ADC_read.h"
 
 #include "UART_serial_plotter.h"
-
+#include "device_state.h"
 #include "accl_manager.h"
 #include "display_manager.h"
 #include "button_manager.h"
@@ -83,15 +83,6 @@ void initAccl (void);
 vector3_t getAcclData (void); // This is a struct representing (x,y,z) data
 
 
-
-/*******************************************
- *      Globals
- *******************************************/
-
-
-deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
-
-
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
@@ -125,16 +116,15 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
 // Flash a message onto the screen, overriding everything else
 void flashMessage(char* toShow)
 {
-    deviceState.flashTicksLeft = RATE_DISPLAY_HZ * FLASH_MESSAGE_TIME; // This sets flashTicksLeft to the number of update ticks before the message disappears. 
+    updateFlashTicksLeft(RATE_DISPLAY_HZ * FLASH_MESSAGE_TIME); // This sets flashTicksLeft to the number of update ticks before the message disappears. 
 
     uint8_t i = 0;
     while (toShow[i] != '\0' && i < MAX_STR_LEN) { // Sets a buffer to show the characters in the message
-        (deviceState.flashMessage)[i] = toShow[i];
+        updateFlashMessage(i, toShow[i]);
 
         i++;
     }
-
-    deviceState.flashMessage[i] = '\0';
+    updateFlashMessage(i, '\0');
 }
 
 
@@ -147,13 +137,13 @@ void IOTask(void *pvParameters)
     while(1) {
         //            updateSwitch();
         /*xWasDelayed =*/xTaskDelayUntil(&xLastWakeTime, RATE_IO_PERIOD);
-        btnUpdateState(&deviceState);
+        btnUpdateState();
         pollADC();
 
-        deviceState.newGoal = readADC() * POT_SCALE_COEFF; // Set the new goal value, scaling to give the desired range
-        deviceState.newGoal = (deviceState.newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
-        if (deviceState.newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
-            deviceState.newGoal = STEP_GOAL_ROUNDING;
+        updateNewGoal(readADC() * POT_SCALE_COEFF);                                  // Set the new goal value, scaling to give the desired range
+        updateNewGoal((returnNewGoal() / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING);  // Round to the nearest 100 steps
+        if ( returnNewGoal() == 0 ) {                                                // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
+            updateNewGoal(STEP_GOAL_ROUNDING);
         }
     }
 }
@@ -170,7 +160,7 @@ void acclTask(void *pvParameters)
     xLastWakeTime = xTaskGetTickCount();
     while(1) {
 
-        /*xWasDelayed =*/ xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_PERIOD);
+        xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_PERIOD);
 
         acc = getAccl();
 
@@ -178,10 +168,10 @@ void acclTask(void *pvParameters)
 
         if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
             stepHigh = true;
-            deviceState.stepsTaken++;
+            updateStepsTaken(returnStepsTaken() + 1);
 
             // flash a message if the user has reached their goal
-            if (deviceState.stepsTaken == deviceState.currentGoal && deviceState.flashTicksLeft == 0) {
+            if ( returnStepsTaken() == returnCurrentgoal() && returnFlashTicksLeft() == 0 ) {
                 flashMessage("Goal reached!");
             }
 
@@ -190,8 +180,8 @@ void acclTask(void *pvParameters)
         }
 
         // Don't start the workout until the user begins walking
-        if (deviceState.stepsTaken == 0) {
-            deviceState.workoutStartTick = xTaskGetTickCount();
+        if (returnStepsTaken() == 0) {
+            updateWorkoutStartTick(xTaskGetTickCount());
         }
     }
 }
@@ -203,12 +193,12 @@ void displayTask(void *pvParameters)
     while(1) {
         
         /*xWasDelayed =*/ xTaskDelayUntil(&xLastWakeTime, RATE_DISPLAY_PERIOD);
-        if (deviceState.flashTicksLeft > 0) {
-            deviceState.flashTicksLeft--;
+        if (returnFlashTicksLeft()> 0) {
+            updateFlashTicksLeft(returnFlashTicksLeft() - 1);
         }
 
-        uint16_t secondsElapsed = (xTaskGetTickCount() - deviceState.workoutStartTick)/RATE_SYSTICK_HZ;
-        displayUpdate(deviceState, secondsElapsed);
+        uint16_t secondsElapsed = (xTaskGetTickCount() - returnWorkoutStartTick())/RATE_SYSTICK_HZ;
+        displayUpdate(secondsElapsed);
     }
 }
 
@@ -228,7 +218,7 @@ void serialDebuggingTask(void *pvParameters)
 
         // Send to USB via serial
         #ifdef SERIAL_PLOTTING_ENABLED
-        plotSerial(deviceState.stepsTaken, 32, 5, 1);
+        plotSerial(returnStepsTaken(), 32, 5, 1);
         #endif // SERIAL_PLOTTING_ENABLED
     }
 }
@@ -248,15 +238,7 @@ int main(void)
     initBtn();
     initADC();
     initSerial();
-
-    deviceState.displayMode = DISPLAY_STEPS;
-    deviceState.stepsTaken = 0;
-    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
-    deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
-    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    initDeviceState();
 
     xTaskCreate(&IOTask, "IOTask", 512, NULL, 2, NULL);
     xTaskCreate(&acclTask, "acclTask", 512, NULL, 3, NULL);
