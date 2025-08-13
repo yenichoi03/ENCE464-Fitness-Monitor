@@ -14,7 +14,9 @@
 //
 // *******************************************************
 
+#include "device_state.h"
 #include "step_counter_main.h"
+#include <stdint.h>
 
 #define DISPLAY_WIDTH 16
 
@@ -36,6 +38,6 @@ typedef struct {
 void initDisplay(void); 
 
 // Update the display, given the device's state and the length of the current workout
-void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed); 
+void displayUpdate(uint16_t secondsElapsed); 
 
 #endif /* DISPLAY_MANAGER_H_ */

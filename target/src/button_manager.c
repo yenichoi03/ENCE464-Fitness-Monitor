@@ -9,19 +9,20 @@
  *  FitnessThur9-1
  */
 
-#include <stdint.h>
-#include <stdbool.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
+#include "button_manager.h"
+#include "buttons4.h"
+#include "device_state.h"
+#include "display_manager.h"
+#include "driverlib/debug.h"
 #include "driverlib/gpio.h"
 #include "driverlib/sysctl.h"
-#include "driverlib/debug.h"
+#include "inc/hw_memmap.h"
+#include "inc/hw_types.h"
 #include "inc/tm4c123gh6pm.h"
-#include "buttons4.h"
-#include "display_manager.h"
-#include "button_manager.h"
+#include "step_counter_main.h"
 #include "switches.h"
-
+#include <stdbool.h>
+#include <stdint.h>
 
 //********************************************************
 // Constants and static vars
@@ -48,46 +49,45 @@ void initBtn(void)
 //********************************************************
 // Run at a fixed rate, modifies the device's state depending on button presses
 //********************************************************
-void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
+void btnUpdateState()
 {
     updateButtons();
     updateSwitch();
 
-    displayMode_t currentDisplayMode = deviceStateInfo ->displayMode;
+    displayMode_t currentDisplayMode = returnDisplayMode();
 
     // Changing screens
-    if (checkButton(LEFT) == PUSHED) {
-        deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
-
-    } else if (checkButton(RIGHT) == PUSHED) {
+    if ( checkButton(LEFT) == PUSHED ) {
+        updateDisplayMode((returnDisplayMode() + 1) % DISPLAY_NUM_STATES);
+    } else if ( checkButton(RIGHT) == PUSHED ) {
         // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
-        if (deviceStateInfo -> displayMode > 0) {
-            deviceStateInfo -> displayMode--;
+        if ( returnDisplayMode() > 0 ) {
+            updateDisplayMode(returnDisplayMode() - 1);
         } else {
-            deviceStateInfo -> displayMode = DISPLAY_NUM_STATES-1;
+            updateDisplayMode(DISPLAY_NUM_STATES - 1);
         }
     }
 
     // Enable/Disable test mode
     if (isSwitchUp()) {
-        deviceStateInfo -> debugMode = true;
+        updateDebugMode(true);
     } else {
-        deviceStateInfo -> debugMode = false;
+        updateDebugMode(false);
     }
 
 
     // Usage of UP and DOWN buttons
-    if (deviceStateInfo -> debugMode) {
+    if ( returnDebugMode() ) {
         // TEST MODE OPERATION
         if (checkButton(UP) == PUSHED) {
-            deviceStateInfo -> stepsTaken = deviceStateInfo -> stepsTaken + DEBUG_STEP_INCREMENT;
+            updateStepsTaken(returnStepsTaken() + DEBUG_STEP_INCREMENT);
         }
 
         if (checkButton(DOWN) == PUSHED) {
-            if (deviceStateInfo -> stepsTaken >= DEBUG_STEP_DECREMENT) {
-                deviceStateInfo -> stepsTaken = deviceStateInfo -> stepsTaken - DEBUG_STEP_DECREMENT;
+            if ( returnStepsTaken() >= DEBUG_STEP_DECREMENT ) {
+                updateStepsTaken(returnStepsTaken() - DEBUG_STEP_DECREMENT);
             } else {
-                deviceStateInfo -> stepsTaken = 0;
+                updateStepsTaken(0);
             }
         }
 
@@ -97,10 +97,10 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
 
         // Changing units
         if (checkButton(UP) == PUSHED) {
-            if (deviceStateInfo -> displayUnits == UNITS_SI) {
-                deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
+            if ( returnDisplayUnits() == UNITS_SI ) {
+                updateDisplayUnits(UNITS_ALTERNATE);
             } else {
-                deviceStateInfo -> displayUnits = UNITS_SI;
+                updateDisplayUnits(UNITS_SI);
             }
         }
 
@@ -108,13 +108,13 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
         if ((isDown(DOWN) == true) && (currentDisplayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
             longPressCount++;
             if (longPressCount >= LONG_PRESS_CYCLES) {
-                deviceStateInfo -> stepsTaken = 0;
+                updateStepsTaken(0);
                 flashMessage("Reset!");
             }
         } else {
             if ((currentDisplayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {
-                deviceStateInfo -> currentGoal = deviceStateInfo -> newGoal;
-                deviceStateInfo -> displayMode = DISPLAY_STEPS;
+                updateCurrentGoal(returnNewGoal());
+                updateDebugMode(DISPLAY_STEPS);
 
                 allowLongPress = false; // Hacky solution: Protection against double-registering as a short press then a long press
             }
@@ -124,10 +124,7 @@ void btnUpdateState(deviceStateInfo_t* deviceStateInfo)
         if (checkButton(DOWN) == RELEASED) {
             allowLongPress = true;
         }
-
-
     }
-
 }
 
 
