@@ -11,6 +11,7 @@ add_compile_definitions(UNIT_TEST)
 set(SRC_DIR ../target/src)
 set(MOCKS_DIR mocks)
 set(TIVAWARE_DIR ../target/libs/tivaware)
+set(ORBIT_OLED_DIR ../target/libs/)
 
 add_unity_test(test_example examples/test_example.c)
 
@@ -51,6 +52,15 @@ add_unity_test(test_adc_read
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/average_mock.c)
 target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+add_unity_test(test_display
+    test_display.c
+    ${SRC_DIR}/display.c
+    ${SRC_DIR}/display_hal_orbit.c
+    ${SRC_DIR}/device_state.c
+    ${TIVAWARE_DIR}/utils/ustdlib.c
+    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c)
+target_include_directories(test_display PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR} ${ORBIT_OLED_DIR})
 
 # Acceleromter read module
 add_unity_test(test_accl_read
