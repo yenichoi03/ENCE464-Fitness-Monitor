@@ -1,5 +1,4 @@
 add_tiva_executable(fitness-tracker
-    accl_manager.c
     ADC_read.c
     adc_hal_tiva.c
     button_manager.c
@@ -11,6 +10,8 @@ add_tiva_executable(fitness-tracker
     switches.c
     average.c
     device_state.c
+    accl_hal_tiva.c
+    accl_read.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)
 target_link_libraries(fitness-tracker PRIVATE tivaware OrbitOLED freertos::heap-4 m)

@@ -52,6 +52,14 @@ add_unity_test(test_adc_read
     ${MOCKS_DIR}/average_mock.c)
 target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
+# Acceleromter read module
+add_unity_test(test_accl_read
+    test_accl_read.c
+    ${SRC_DIR}/accl_read.c
+    ${MOCKS_DIR}/tiva_mocks/accl_hal_mock.c
+    ${MOCKS_DIR}/average_mock.c)
+target_include_directories(test_accl_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
 # ADC_hal module 
 add_unity_test(test_adc_hal 
     test_adc_hal.c

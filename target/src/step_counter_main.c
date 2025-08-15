@@ -13,31 +13,29 @@
 // #define SERIAL_PLOTTING_ENABLED
 
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "inc/hw_ints.h"
+
+#include "ADC_read.h"
+#include "driverlib/debug.h"
 #include "driverlib/gpio.h"
+#include "driverlib/pin_map.h"
 #include "driverlib/sysctl.h"
 #include "driverlib/systick.h"
-#include "driverlib/debug.h"
-#include "driverlib/pin_map.h"
-#include "utils/ustdlib.h"
-#include "stdio.h"
-#include "stdlib.h"
-#include "utils/ustdlib.h"
-#include "acc.h"
+#include "inc/hw_ints.h"
+#include "inc/hw_memmap.h"
+#include "inc/hw_types.h"
 #include "math.h"
-#include "ADC_read.h"
+#include "utils/ustdlib.h"
 
 #include "UART_serial_plotter.h"
-#include "device_state.h"
-#include "accl_manager.h"
-#include "display_manager.h"
+#include "accl_read.h"
 #include "button_manager.h"
-// #include "freertos.h"
+#include "device_state.h"
+#include "display_manager.h"
+
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -80,7 +78,7 @@ void initClock (void);
 void initSysTick (void);
 void initDisplay (void);
 void initAccl (void);
-vector3_t getAcclData (void); // This is a struct representing (x,y,z) data
+void getAcclData(int16_t *acceleration);
 
 
 /***********************************************************
@@ -150,9 +148,9 @@ void IOTask(void *pvParameters)
 
 
 void acclTask(void *pvParameters)
-{   
-    initAccl();    
-    vector3_t acc;
+{
+    initAccl();
+    int16_t acc[3];
     uint8_t stepHigh = false;
     TickType_t xLastWakeTime;
     // BaseType_t xWasDelayed;
@@ -162,9 +160,9 @@ void acclTask(void *pvParameters)
 
         xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_PERIOD);
 
-        acc = getAccl();
+        getAcclData(acc);
 
-        uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
+        uint16_t combined = sqrt(acc[0] * acc[0] + acc[1] * acc[1] + acc[2] * acc[2]);
 
         if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
             stepHigh = true;
