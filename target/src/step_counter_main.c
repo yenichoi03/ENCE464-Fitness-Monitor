@@ -31,10 +31,11 @@
 #include "utils/ustdlib.h"
 
 #include "UART_serial_plotter.h"
+#include "device_state.h"
+#include "display.h"
 #include "accl_read.h"
 #include "button_manager.h"
 #include "device_state.h"
-#include "display_manager.h"
 
 #include "FreeRTOS.h"
 #include "task.h"

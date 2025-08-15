@@ -18,13 +18,6 @@
 #include "step_counter_main.h"
 #include <stdint.h>
 
-#define DISPLAY_WIDTH 16
-
-typedef enum {
-    ALIGN_LEFT = 0,
-    ALIGN_CENTRE,
-    ALIGN_RIGHT,
-} textAlignment_t;
 
 typedef struct {
     uint32_t stepsTaken;
@@ -34,10 +27,14 @@ typedef struct {
     displayMode_t displayMode;
 } stepsInfo_t;
 
-// Initialises the OLED display 
+/**
+ * @brief Initialises the display for the step monitor
+ */
 void initDisplay(void); 
 
-// Update the display, given the device's state and the length of the current workout
+/**
+ * @brief Update the display, given the device's state and the length of the current workout
+ */
 void displayUpdate(uint16_t secondsElapsed); 
 
 #endif /* DISPLAY_MANAGER_H_ */
