@@ -8,12 +8,14 @@
  *
  *  FitnessThur9-1
  */
-#include "display.h"
-#include "display_hal.h"
-#include "utils/ustdlib.h"
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+
 #include "device_state.h"
+#include "display_hal.h"
+
+#include "display.h"
 
 
 /*******************************************
@@ -142,9 +144,9 @@ static void displaySetGoal(void)
 
     // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
     if (distance < 10*1000) {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", returnNewGoal(), distance / 1000, (distance % 1000) / 100, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", returnNewGoal(), distance / 1000, (distance % 1000) / 100, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
     } else {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", returnNewGoal(), distance / 1000, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", returnNewGoal(), distance / 1000, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
     }
 
     displayLine(toDraw, 1, ALIGN_CENTRE);
@@ -162,9 +164,9 @@ static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row,
     if (thousandsFormatting) {
         // Print a number/1000 to 3dp, with decimal point and sign
         // Use a mega cool ternary operator to decide whether to use a minus sign
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s%c%d.%03d %s", prefix, value<0? '-':' ', abs(value / 1000), abs(value) % 1000, suffix);
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%s%c%d.%03d %s", prefix, value < 0 ? '-' : ' ', abs(value / 1000), abs(value) % 1000, suffix);
     } else {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %d %s", prefix, value, suffix); // Can use %4d if we want uniform spacing
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%s %d %s", prefix, value, suffix);  // Can use %4d if we want uniform spacing
     }
 
     displayLine(toDraw, row, alignment);
@@ -179,9 +181,9 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
     uint16_t hours =   time / (TIME_UNIT_SCALE * TIME_UNIT_SCALE);
 
     if (hours == 0) {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d", prefix, minutes, seconds);
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d", prefix, minutes, seconds);
     } else {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d:%02d", prefix, hours, minutes, seconds);
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d:%02d", prefix, hours, minutes, seconds);
     }
 
     displayLine(toDraw, row, alignment);
