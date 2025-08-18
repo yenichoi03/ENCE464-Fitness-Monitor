@@ -34,8 +34,7 @@
 #include "device_state.h"
 #include "display.h"
 #include "accl_read.h"
-#include "button_manager.h"
-#include "device_state.h"
+#include "user_input.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -136,7 +135,7 @@ void IOTask(void *pvParameters)
     while(1) {
         //            updateSwitch();
         /*xWasDelayed =*/xTaskDelayUntil(&xLastWakeTime, RATE_IO_PERIOD);
-        btnUpdateState();
+        inputUpdateState();
         pollADC();
 
         updateNewGoal(readADC() * POT_SCALE_COEFF);                                  // Set the new goal value, scaling to give the desired range
@@ -207,7 +206,7 @@ void serialDebuggingTask(void *pvParameters)
     // BaseType_t xWasDelayed;
 
     #ifdef SERIAL_PLOTTING_ENABLED
-        initSerialHal();
+        // initSerialHal();
     #endif // SERIAL_PLOTTING_ENABLED
 
     while (1) {
@@ -234,7 +233,7 @@ int main(void)
 {
     initClock();
     initDisplay();
-    initBtn();
+    initInput();
     initADC();
     initSerialHal();
     initDeviceState();
