@@ -207,7 +207,7 @@ void serialDebuggingTask(void *pvParameters)
     // BaseType_t xWasDelayed;
 
     #ifdef SERIAL_PLOTTING_ENABLED
-        initSerial();
+        initSerialHal();
     #endif // SERIAL_PLOTTING_ENABLED
 
     while (1) {
@@ -236,7 +236,7 @@ int main(void)
     initDisplay();
     initBtn();
     initADC();
-    initSerial();
+    initSerialHal();
     initDeviceState();
 
     xTaskCreate(&IOTask, "IOTask", 512, NULL, 2, NULL);
