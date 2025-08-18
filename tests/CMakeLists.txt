@@ -79,3 +79,16 @@ add_unity_test(test_adc_hal
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/average_mock.c)
 target_include_directories(test_adc_hal PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+# UART_serial module 
+add_unity_test(test_serial_sender 
+    test_serial_sender.c
+    ${SRC_DIR}/UART_serial_plotter.c
+    ${SRC_DIR}/serial_hal_uart.c
+    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+    ${MOCKS_DIR}/tiva_mocks/uart_mock.c
+    ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
+    ${TIVAWARE_DIR}/utils/ustdlib.c)
+target_include_directories(test_serial_sender PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+
