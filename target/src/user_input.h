@@ -1,8 +1,8 @@
-#ifndef BUTTON_MANAGER_H_
-#define BUTTON_MANAGER_H_
+#ifndef USER_INPUT_H_
+#define USER_INPUT_H_
 
 // *******************************************************
-// button_manager.h
+// user_input.h
 //
 // Provides initialisation and periodic update functions
 // that modify the device state based on user interaction.
@@ -12,10 +12,14 @@
 //
 // *******************************************************
 
-// Init buttons and switch I/O handlers
-void initBtn(void);
+/**
+ * @brief Init input buttons and switch I/O handlers
+ */
+void initInput(void);
 
-// Run at a fixed rate, modifies the device state according to the user's button and switch inputs
-void btnUpdateState();
+/**
+ * @brief Modifies the device state according to the user's button and switch inputs
+ */
+void inputUpdateState(void);
 
-#endif /* BUTTON_MANAGER_H_ */
+#endif /* USER_INPUT_H_ */
