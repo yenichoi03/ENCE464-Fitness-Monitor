@@ -1,15 +1,23 @@
-#include "device_state.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 
+#include "FreeRTOS.h"
+#include <semphr.h>
+
+#ifdef UNIT_TEST
+#include "freertos_mocks/freertos_mock.h"
+#endif
+
+#include "device_state.h"
+
 #define TARGET_DISTANCE_DEFAULT 1000
 
-struct deviceStateInfo{
+struct deviceStateInfo {
     uint32_t stepsTaken;
-    uint32_t currentGoal;       // Goal the user is aiming for
-    uint32_t newGoal;           // Value from the potentiometer, processed to give a new goal
-    bool debugMode;             // Is enable/disable debug functionality
+    uint32_t currentGoal;  // Goal the user is aiming for
+    uint32_t newGoal;      // Value from the potentiometer, processed to give a new goal
+    bool debugMode;        // Is enable/disable debug functionality
     displayMode_t displayMode;
     displayUnits_t displayUnits;
     unsigned long workoutStartTick;
@@ -20,20 +28,21 @@ struct deviceStateInfo{
 };
 
 static deviceStateInfo_t deviceState;
+static SemaphoreHandle_t deviceStateMutex;
 
-
-void initDeviceState(void) 
+void initDeviceState(void)
 {
     deviceState.displayMode = DISPLAY_STEPS;
     deviceState.stepsTaken = 0;
     deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
     deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
+    deviceState.displayUnits = UNITS_SI;
     deviceState.workoutStartTick = 0;
     deviceState.flashTicksLeft = 0;
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
-}
 
+    deviceStateMutex = xSemaphoreCreateMutex();
+}
 
 uint32_t returnStepsTaken(void)
 {
@@ -65,7 +74,7 @@ displayUnits_t returnDisplayUnits(void)
     return (deviceState.displayUnits);
 }
 
-char* returnFlashMessage(void) 
+char *returnFlashMessage(void)
 {
     return (deviceState.flashMessage);
 }
@@ -80,52 +89,70 @@ unsigned long returnFlashTicksLeft(void)
     return (deviceState.flashTicksLeft);
 }
 
+deviceStateInfo_t returnDeviceStateInfo()
+{
+    return deviceState;
+}
+
 void updateDisplayMode(displayMode_t displayMode)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.displayMode = displayMode;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateCurrentGoal(uint32_t currentGoal)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.currentGoal = currentGoal;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateNewGoal(uint32_t newGoal)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.newGoal = newGoal;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateDebugMode(bool debugMode)
 {
-    deviceState.debugMode = debugMode; 
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    deviceState.debugMode = debugMode;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateDisplayUnits(displayUnits_t displayUnits)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.displayUnits = displayUnits;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateWorkoutStartTick(unsigned long workoutStartTick)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.workoutStartTick = workoutStartTick;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateFlashTicksLeft(unsigned long flashTicksLeft)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.flashTicksLeft = flashTicksLeft;
+    xSemaphoreGive(deviceStateMutex);
 }
 
-void updateFlashMessage(uint8_t index, char toShow) 
+void updateFlashMessage(uint8_t index, char toShow)
 {
-    (deviceState.flashMessage)[index] = toShow; 
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    (deviceState.flashMessage)[index] = toShow;
+    xSemaphoreGive(deviceStateMutex);
 }
 
 void updateStepsTaken(uint32_t stepsTaken)
 {
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.stepsTaken = stepsTaken;
-}
-
-deviceStateInfo_t returnDeviceStateInfo()
-{
-    return deviceState;
+    xSemaphoreGive(deviceStateMutex);
 }
