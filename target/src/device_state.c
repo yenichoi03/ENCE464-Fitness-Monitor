@@ -4,7 +4,6 @@
 #include <stdlib.h>
 
 #define TARGET_DISTANCE_DEFAULT 1000
-#define MAX_STR_LEN 16
 
 struct deviceStateInfo{
     uint32_t stepsTaken;

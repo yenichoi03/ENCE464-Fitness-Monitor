@@ -15,7 +15,7 @@
 // *******************************************************
 
 #include "device_state.h"
-#include "step_counter_main.h"
+#include "settings.h"
 #include <stdint.h>
 
 
@@ -36,5 +36,10 @@ void initDisplay(void);
  * @brief Update the display, given the device's state and the length of the current workout
  */
 void displayUpdate(uint16_t secondsElapsed); 
+
+/**
+ * @brief Overrides the display with a message
+ */
+void flashMessage(char* toShow);
 
 #endif /* DISPLAY_MANAGER_H_ */

@@ -12,7 +12,7 @@
 //
 // *******************************************************
 
-#define MAX_STR_LEN 16
+
 #define M_PER_STEP 9/10
 
 #define SERIAL_PLOTTING_ENABLED 1
@@ -22,6 +22,6 @@
 #define RATE_SERIAL_PLOT_HZ 100
 
 
-void flashMessage(char* toShow);
+
 
 #endif /* STEP_COUNTER_MAIN_H_ */

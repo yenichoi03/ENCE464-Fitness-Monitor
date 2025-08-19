@@ -24,6 +24,7 @@
 #define KM_TO_MILES 62/100 // Multiply by 0.6215 to convert
 #define MS_TO_KMH 36/10
 #define TIME_UNIT_SCALE 60
+#define FLASH_MESSAGE_TIME 3/2 // seconds
 
 static int DISPLAY_WIDTH = 1;
 
@@ -144,9 +145,9 @@ static void displaySetGoal(void)
 
     // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
     if (distance < 10*1000) {
-        snprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", returnNewGoal(), distance / 1000, (distance % 1000) / 100, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%ld stps/%d.%01d%s", returnNewGoal(), distance / 1000, (distance % 1000) / 100, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
     } else {
-        snprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", returnNewGoal(), distance / 1000, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%ld stps/%d%s", returnNewGoal(), distance / 1000, returnDisplayUnits() == UNITS_SI ? "km" : "mi");
     }
 
     displayLine(toDraw, 1, ALIGN_CENTRE);
@@ -166,7 +167,7 @@ static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row,
         // Use a mega cool ternary operator to decide whether to use a minus sign
         snprintf(toDraw, DISPLAY_WIDTH + 1, "%s%c%d.%03d %s", prefix, value < 0 ? '-' : ' ', abs(value / 1000), abs(value) % 1000, suffix);
     } else {
-        snprintf(toDraw, DISPLAY_WIDTH + 1, "%s %d %s", prefix, value, suffix);  // Can use %4d if we want uniform spacing
+        snprintf(toDraw, DISPLAY_WIDTH + 1, "%s %ld %s", prefix, value, suffix);  // Can use %4d if we want uniform spacing
     }
 
     displayLine(toDraw, row, alignment);
@@ -189,3 +190,15 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
     displayLine(toDraw, row, alignment);
 }
 
+void flashMessage(char* toShow)
+{
+    updateFlashTicksLeft(RATE_DISPLAY_HZ * FLASH_MESSAGE_TIME); // This sets flashTicksLeft to the number of update ticks before the message disappears. 
+
+    uint8_t i = 0;
+    while (toShow[i] != '\0' && i < MAX_STR_LEN) { // Sets a buffer to show the characters in the message
+        updateFlashMessage(i, toShow[i]);
+
+        i++;
+    }
+    updateFlashMessage(i, '\0');
+}
