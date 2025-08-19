@@ -17,6 +17,7 @@ static runningAverage_t* xAvg;
 static runningAverage_t* yAvg;
 static runningAverage_t* zAvg;
 
+
 void initAccl(void)
 {
     acclHalInit();

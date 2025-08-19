@@ -12,17 +12,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "FreeRTOS.h"
+#include <queue.h>
+
 #include "ADC_read.h"
 #include "driverlib/sysctl.h"
-#include "math.h"
+
 
 #include "UART_serial_plotter.h"
 #include "device_state.h"
 #include "display.h"
 #include "accl_read.h"
 #include "user_input.h"
+#include "step_count.h"
+#include "serial_hal_uart.h"
 
-#include "FreeRTOS.h"
+
 #include "task.h"
 
 #include "settings.h"
@@ -43,8 +48,6 @@
 
 
 #define STEP_GOAL_ROUNDING 100
-#define STEP_THRESHOLD_HIGH 270
-#define STEP_THRESHOLD_LOW 235
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
@@ -55,6 +58,8 @@
 #define DEBUG_STEP_INCREMENT 100
 #define DEBUG_STEP_DECREMENT 500
 
+#define ACCL_QUE_LENGTH 10
+
 /*******************************************
  *      Local prototypes
  *******************************************/
@@ -64,6 +69,8 @@ void initSysTick (void);
 void initDisplay (void);
 void initAccl (void);
 void getAcclData(int16_t *acceleration);
+
+QueueHandle_t acclQueue;
 
 
 /***********************************************************
@@ -107,7 +114,6 @@ void IOTask(void *pvParameters)
         inputUpdateState();
         pollADC();
 
-
         updateNewGoal(readADC() * POT_SCALE_COEFF);                                  // Set the new goal value, scaling to give the desired range
         updateNewGoal((returnNewGoal() / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING);  // Round to the nearest 100 steps
         if ( returnNewGoal() == 0 ) {                                                // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
@@ -121,7 +127,6 @@ void acclTask(void *pvParameters)
 {
     initAccl();
     int16_t acc[3];
-    uint8_t stepHigh = false;
     TickType_t xLastWakeTime;
     // BaseType_t xWasDelayed;
 
@@ -129,25 +134,9 @@ void acclTask(void *pvParameters)
     while(1) {
 
         xTaskDelayUntil(&xLastWakeTime, RATE_ACCL_PERIOD);
-
         getAcclData(acc);
+        xQueueSend(acclQueue, acc, portMAX_DELAY);
 
-        uint16_t combined = sqrt(acc[0] * acc[0] + acc[1] * acc[1] + acc[2] * acc[2]);
-
-        if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-            stepHigh = true;
-            updateStepsTaken(returnStepsTaken() + 1);
-
-            // flash a message if the user has reached their goal
-            if ( returnStepsTaken() == returnCurrentgoal() && returnFlashTicksLeft() == 0 ) {
-                flashMessage("Goal reached!");
-            }
-
-        } else if (combined <= STEP_THRESHOLD_LOW) {
-            stepHigh = false;
-        }
-
-        // Don't start the workout until the user begins walking
         if (returnStepsTaken() == 0) {
             updateWorkoutStartTick(xTaskGetTickCount());
         }
@@ -164,11 +153,24 @@ void displayTask(void *pvParameters)
         if (returnFlashTicksLeft()> 0) {
             updateFlashTicksLeft(returnFlashTicksLeft() - 1);
         }
-
         uint16_t secondsElapsed = (xTaskGetTickCount() - returnWorkoutStartTick())/RATE_SYSTICK_HZ;
         displayUpdate(secondsElapsed);
     }
 }
+
+void stepCountTask(void *pvParameters)
+{   
+    TickType_t xLastWakeTime;
+    int16_t recievedAcclData[3];
+    while(1) {
+        xTaskDelayUntil(&xLastWakeTime, 1);
+
+        if (xQueueReceive(acclQueue, recievedAcclData, portMAX_DELAY)) {
+            stepCountUpdate(recievedAcclData);
+        }
+    }
+}
+
 
 void serialDebuggingTask(void *pvParameters)
 {  
@@ -208,10 +210,12 @@ int main(void)
     initSerialHal();
     initDeviceState();
 
-    xTaskCreate(&IOTask, "IOTask", 512, NULL, 2, NULL);
-    xTaskCreate(&acclTask, "acclTask", 512, NULL, 3, NULL);
-    xTaskCreate(&displayTask, "displayTask", 512, NULL, 2, NULL);
-    // xTaskCreate(&serialDebuggingTask, "serialDebuggingTask", 512, NULL, 1, NULL);
+    acclQueue = xQueueCreate(ACCL_QUE_LENGTH, 3*sizeof(int16_t));
+    xTaskCreate(&IOTask, "IOTask", IO_TASK_STACK_SIZE, NULL, 2, NULL);
+    xTaskCreate(&acclTask, "acclTask", ACCL_TASK_STACK_SIZE, NULL, 3, NULL);
+    xTaskCreate(&displayTask, "displayTask", DISPLAY_TASK_STACK_SIZE, NULL, 2, NULL);
+    xTaskCreate(&stepCountTask, "stepCountTask", STEP_COUNT_TASK_STACK_SIZE, NULL, 3, NULL);
+    // xTaskCreate(&serialDebuggingTask, "serialDebuggingTask", SERIAL_DEBUGGING_TASK_STACK_SIZE, NULL, 1, NULL);
 
     vTaskStartScheduler();
     return 0; // Should never reach here
