@@ -22,6 +22,12 @@
 #define RATE_SERIAL_PLOT_HZ 100
 
 
+// Task Stack Sizes (Size in 4-byte words)
+#define IO_TASK_STACK_SIZE               150  // 150 words = 600 bytes
+#define ACCL_TASK_STACK_SIZE             75   // 75 words = 300 bytes
+#define DISPLAY_TASK_STACK_SIZE          175  // 175 words = 700 bytes
+#define STEP_COUNT_TASK_STACK_SIZE       100  // 100 words = 400 bytes
+#define SERIAL_DEBUGGING_TASK_STACK_SIZE 150  // 150 words = 600 bytes
 
 
 #endif /* STEP_COUNTER_MAIN_H_ */
