@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#define MAX_STR_LEN 16
+
 /**
  * @brief Defines the display units
  */

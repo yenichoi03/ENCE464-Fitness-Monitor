@@ -1,12 +1,6 @@
 /*
  * Step_Counter_Main.c
  *
- *  Created on: 23/03/2022
- *      Authors: Matthew Suter, Daniel Rabbidge, Timothy Preston-Marshall
- *
- *  Main code for the ENCE361 step counter project
- *
- *  FitnessThur9-1
  */
 
 // Comment this out to disable serial plotting
@@ -19,16 +13,8 @@
 #include <stdlib.h>
 
 #include "ADC_read.h"
-#include "driverlib/debug.h"
-#include "driverlib/gpio.h"
-#include "driverlib/pin_map.h"
 #include "driverlib/sysctl.h"
-#include "driverlib/systick.h"
-#include "inc/hw_ints.h"
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
 #include "math.h"
-#include "utils/ustdlib.h"
 
 #include "UART_serial_plotter.h"
 #include "device_state.h"
@@ -39,14 +25,14 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-#include "step_counter_main.h"
+#include "settings.h"
 
 /**********************************************************
  * Constants and types
  **********************************************************/
 #define RATE_SYSTICK_HZ 1000
 
-#define FLASH_MESSAGE_TIME 3/2 // seconds
+
 #define RATE_IO_PERIOD RATE_SYSTICK_HZ / RATE_IO_HZ
 #define RATE_ACCL_PERIOD RATE_SYSTICK_HZ / RATE_ACCL_HZ
 #define RATE_DISPLAY_PERIOD RATE_SYSTICK_HZ / RATE_DISPLAY_HZ
@@ -65,7 +51,6 @@
 #define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
 
 #define M_PER_STEP 9/10
-#define MAX_STR_LEN 16
 
 #define DEBUG_STEP_INCREMENT 100
 #define DEBUG_STEP_DECREMENT 500
@@ -111,32 +96,17 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine )
     while (true);
 }
 
-// Flash a message onto the screen, overriding everything else
-void flashMessage(char* toShow)
-{
-    updateFlashTicksLeft(RATE_DISPLAY_HZ * FLASH_MESSAGE_TIME); // This sets flashTicksLeft to the number of update ticks before the message disappears. 
-
-    uint8_t i = 0;
-    while (toShow[i] != '\0' && i < MAX_STR_LEN) { // Sets a buffer to show the characters in the message
-        updateFlashMessage(i, toShow[i]);
-
-        i++;
-    }
-    updateFlashMessage(i, '\0');
-}
-
-
 
 void IOTask(void *pvParameters)
 {   TickType_t xLastWakeTime;
-    // BaseType_t xWasDelayed;
     xLastWakeTime = xTaskGetTickCount();
 
     while(1) {
-        //            updateSwitch();
-        /*xWasDelayed =*/xTaskDelayUntil(&xLastWakeTime, RATE_IO_PERIOD);
+
+        xTaskDelayUntil(&xLastWakeTime, RATE_IO_PERIOD);
         inputUpdateState();
         pollADC();
+
 
         updateNewGoal(readADC() * POT_SCALE_COEFF);                                  // Set the new goal value, scaling to give the desired range
         updateNewGoal((returnNewGoal() / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING);  // Round to the nearest 100 steps
