@@ -9,9 +9,17 @@ add_subdirectory(unity)
 add_compile_definitions(UNIT_TEST)
 
 set(SRC_DIR ../target/src)
+set(TARGET_DIR ../target)
 set(MOCKS_DIR mocks)
-set(TIVAWARE_DIR ../target/libs/tivaware)
 set(ORBIT_OLED_DIR ../target/libs/)
+set(TIVAWARE_DIR ../target/libs/tivaware)
+set(FREERTOS_DIR ../target/libs/freertos)
+
+set(FREERTOS_INCLUDES
+    ${FREERTOS_DIR}/include
+    ${FREERTOS_DIR}/portable/GCC/ARM_CM4F
+    # ${CMAKE_CURRENT_SOURCE_DIR}/freertos_config 
+)
 
 add_unity_test(test_example examples/test_example.c)
 
@@ -59,8 +67,18 @@ add_unity_test(test_display
     ${SRC_DIR}/display_hal_orbit.c
     ${SRC_DIR}/device_state.c
     ${TIVAWARE_DIR}/utils/ustdlib.c
-    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c)
-target_include_directories(test_display PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR} ${ORBIT_OLED_DIR})
+    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c
+    ${MOCKS_DIR}/freertos_mocks/freertos_mock.c
+    )
+target_include_directories(test_display PRIVATE 
+    ${SRC_DIR}
+    ${TARGET_DIR} 
+    ${MOCKS_DIR}
+    ${TIVAWARE_DIR}
+    ${ORBIT_OLED_DIR}
+    ${FREERTOS_DIR}
+    ${FREERTOS_INCLUDES}
+    )
 
 # Acceleromter read module
 add_unity_test(test_accl_read
@@ -91,4 +109,17 @@ add_unity_test(test_serial_sender
     ${TIVAWARE_DIR}/utils/ustdlib.c)
 target_include_directories(test_serial_sender PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
-
+# Device State Module
+add_unity_test(test_device_state
+    test_device_state.c
+    ${SRC_DIR}/device_state.c
+    # ${MOCKS_DIR}/device_state_mock.c
+    ${MOCKS_DIR}/freertos_mocks/freertos_mock.c
+    )
+target_include_directories(test_device_state PRIVATE 
+    ${SRC_DIR} 
+    ${TARGET_DIR}
+    ${MOCKS_DIR} 
+    ${FREERTOS_DIR}
+    ${FREERTOS_INCLUDES}
+)
