@@ -3,22 +3,13 @@
  *
  */
 
-// Comment this out to disable serial plotting
-// #define SERIAL_PLOTTING_ENABLED
-
-
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "FreeRTOS.h"
 #include <queue.h>
-
 #include "ADC_read.h"
-#include "driverlib/sysctl.h"
-
-
 #include "UART_serial_plotter.h"
 #include "device_state.h"
 #include "display.h"
@@ -26,39 +17,22 @@
 #include "user_input.h"
 #include "step_count.h"
 #include "serial_hal_uart.h"
-
-
+#include "clock_hal.h"
 #include "task.h"
-
 #include "settings.h"
 
 /**********************************************************
  * Constants and types
  **********************************************************/
 #define RATE_SYSTICK_HZ 1000
-
-
 #define RATE_IO_PERIOD RATE_SYSTICK_HZ / RATE_IO_HZ
 #define RATE_ACCL_PERIOD RATE_SYSTICK_HZ / RATE_ACCL_HZ
 #define RATE_DISPLAY_PERIOD RATE_SYSTICK_HZ / RATE_DISPLAY_HZ
 
-// #ifdef SERIAL_PLOTTING_ENABLED
+#ifdef SERIAL_PLOTTING_ENABLED
 #define RATE_SERIAL_PLOT_PERIOD RATE_SYSTICK_HZ / RATE_SERIAL_PLOT_HZ
-// #endif // SERIAL_PLOTTING_ENABLED
+#endif // SERIAL_PLOTTING_ENABLED
 
-
-#define STEP_GOAL_ROUNDING 100
-
-#define TARGET_DISTANCE_DEFAULT 1000
-
-#define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
-
-#define M_PER_STEP 9/10
-
-#define DEBUG_STEP_INCREMENT 100
-#define DEBUG_STEP_DECREMENT 500
-
-#define ACCL_QUE_LENGTH 10
 
 /*******************************************
  *      Local prototypes
@@ -69,7 +43,6 @@ void initSysTick (void);
 void initDisplay (void);
 void initAccl (void);
 void getAcclData(int16_t *acceleration);
-
 QueueHandle_t acclQueue;
 
 
@@ -77,12 +50,13 @@ QueueHandle_t acclQueue;
  * Initialisation functions
  ***********************************************************/
 
-
+/**
+ * @brief Initialises the system clock
+ */
 void initClock (void)
 {
     // Set the clock rate to 20 MHz
-    SysCtlClockSet (SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
-                   SYSCTL_XTAL_16MHZ);
+    clockHalInit();
 }
 
 
@@ -90,11 +64,14 @@ void initClock (void)
  * Helper functions
  ***********************************************************/
 
- // Read the current systick value, without mangling the data
+/**
+ * @brief Read the current systick value, without mangling the data
+ */
 unsigned long readCurrentTick(void)
 {
     return xTaskGetTickCount();
 }
+
 
 void vAssertCalled( const char * pcFile, unsigned long ulLine ) 
 {
@@ -192,10 +169,6 @@ void serialDebuggingTask(void *pvParameters)
         #endif // SERIAL_PLOTTING_ENABLED
     }
 }
-
-
-
-
 
 /***********************************************************
  * Main Loop
