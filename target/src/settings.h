@@ -14,13 +14,15 @@
 
 
 #define M_PER_STEP 9/10
-
-#define SERIAL_PLOTTING_ENABLED 1
+#define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
+// #define SERIAL_PLOTTING_ENABLED 1
 #define RATE_IO_HZ 75
 #define RATE_ACCL_HZ 200
 #define RATE_DISPLAY_HZ 5
 #define RATE_SERIAL_PLOT_HZ 100
-
+#define TARGET_DISTANCE_DEFAULT 1000
+#define STEP_GOAL_ROUNDING 100
+#define ACCL_QUE_LENGTH 20
 
 // Task Stack Sizes (Size in 4-byte words)
 #define IO_TASK_STACK_SIZE               150  // 150 words = 600 bytes
