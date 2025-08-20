@@ -15,6 +15,8 @@
 
 #define MAX_SERIAL_STR_LEN 64
 
+void initSerial(void);
+
 // Send an arbitrary string over serial
 void sendSerial(char *pucBuffer); 
 
