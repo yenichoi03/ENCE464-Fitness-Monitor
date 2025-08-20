@@ -1,20 +1,25 @@
 #include "unity.h"
-#include "UART_serial_plotter.h"
-#include "serial_hal_uart.h"
-#include <string.h>
 #include <stdint.h>
+#include <string.h>
+
+
+#include "driverlib/pin_map.h"
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
 
+#include "device_state_mock.h"
+#include "tiva_mocks/gpio_mock.h"
 #include "tiva_mocks/sysctl_mock.h"
 #include "tiva_mocks/uart_mock.h"
-#include "tiva_mocks/gpio_mock.h"
+
+#include "serial_hal.h"
+#include "serial_sender.h"
 
 #define UART_USB_GPIO_PINS      GPIO_PIN_0 | GPIO_PIN_1
 
-/* Static variables */ 
-static char testBuffer[64];
+/* Static variables */
+static char testBuffer[MAX_JSON_STR_LEN + 1];
 static int callCount = 0;
 
 
@@ -41,8 +46,10 @@ void setUp(void)
 {
     reset_fff();
     plotSerialTestFunc(sendSerialTest);
-    memset(testBuffer, 0, sizeof(testBuffer));
+    sendSerialTestFunc(sendSerialTest);
+    memset(testBuffer, '\0', sizeof(testBuffer));
     callCount = 0;
+    initDeviceState();
 }
 
 void tearDown(void)
@@ -75,7 +82,7 @@ void test_initSerialHal_configures_GPIO_rx_pin(void)
     initSerialHal();
 
     // Assert
-    TEST_ASSERT_EQUAL(GPIO_PIN_0, GPIOPinConfigure_fake.arg0_history[0]);
+    TEST_ASSERT_EQUAL(GPIO_PA0_U0RX, GPIOPinConfigure_fake.arg0_history[0]);
 
 }
 
@@ -85,7 +92,7 @@ void test_initSerialHal_configures_GPIO_tx_pin(void)
     initSerialHal();
 
     // Assert
-    TEST_ASSERT_EQUAL(GPIO_PIN_1, GPIOPinConfigure_fake.arg0_history[1]);
+    TEST_ASSERT_EQUAL(GPIO_PA1_U0TX, GPIOPinConfigure_fake.arg0_history[1]);
 
 }
 
@@ -218,4 +225,71 @@ void test_plotSerial_with_min_values(void)
     
     // Assert 
     TEST_ASSERT_EQUAL_STRING("-32768, -32768, -32768, -32768\n", testBuffer);
+}
+
+// Command handling tests
+void test_receive_commands_with_invalid_prefix_sends_error_message(void)
+{
+
+    // Arrange
+    char command[] = "invalidCommand";
+
+    // Act
+    receiveCommands(command);
+
+    // Assert
+    TEST_ASSERT_EQUAL_STRING("{\"Status\": \"error\",\"Message\": \"Invalid prefix, please begin command with 'fm!'.\"}\n", testBuffer);
+}
+
+void test_receive_commands_with_invalid_command_sends_error_message(void)
+{
+    // Arrange
+    char command[] = "fm!invalidCommand";
+
+    // Act
+    receiveCommands(command);
+
+    // Assert
+    TEST_ASSERT_EQUAL_STRING("{\"Status\": \"error\",\"Message\": \"Unknown command\"}\n", testBuffer);
+}
+
+// void test_receive_commands_get_sends_correct_status(void)
+// {
+//     // Arrange
+//     char command[] = "fm!get";
+
+//     // Act
+//     receiveCommands(command);
+
+//     // Assert
+//     char expectedBuffer[] = "\n{\n\t\"Status\": \"ok\",\n\t\"Step Count\": 0,\n\t\"Step Goal\": 0,\n\t\"Percentage of Goal\": 0,\n\t\"Goal Reached\": false,\n\t\"Distance Travelled (km)\": 0,\n\t\"Step Units\": steps,\n\t\"Distance Units\": km,\n\t\"Current Screen\": Steps,\n\t\"Current Mode\": \"Operational Mode\",\n\t\"Time (ms)\": 0\n}";
+//     TEST_ASSERT_EQUAL_STRING("\n{\n\t\"Status\": \"ok\",\n\t\"Step Count\": 0,\n\t\"Step Goal\": 0,\n\t\"Percentage of Goal\": 0,\n\t\"Goal Reached\": false,\n\t\"Distance Travelled (km)\": 0,\n\t\"Step Units\": steps,\n\t\"Distance Units\": km,\n\t\"Current Screen\": Steps,\n\t\"Current Mode\": \"Operational Mode\",\n\t\"Time (ms)\": 0\n}", testBuffer);
+// }
+
+void test_receive_commands_set_step_sends_correct_output(void)
+{
+    // Arrange
+    char command1[] = "fm!setStep 5000";
+
+    // Act
+    receiveCommands(command1);
+
+    // Assert
+    char expectedStatus[] = "{\"Status\": \"ok\",\"New Step Count\": 0}\n";
+    TEST_ASSERT_EQUAL_STRING(expectedStatus, testBuffer);
+    TEST_ASSERT_EQUAL(5000, updateStepsTaken_fake.arg0_val);
+}
+
+void test_receive_commands_set_goal_sends_correct_output(void)
+{
+    // Arrange
+    char command1[] = "fm!setGoal 5000";
+
+    // Act
+    receiveCommands(command1);
+
+    // Assert
+    char expectedStatus[] = "{\"Status\": \"ok\",\"New Step Goal\": 0, \"Previous Step Goal\": 0}\n";
+    TEST_ASSERT_EQUAL_STRING(expectedStatus, testBuffer);
+    TEST_ASSERT_EQUAL(5000, updateCurrentGoal_fake.arg0_val);
 }

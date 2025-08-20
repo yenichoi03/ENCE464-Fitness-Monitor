@@ -20,6 +20,7 @@ set(FREERTOS_INCLUDES
     ${FREERTOS_DIR}/portable/GCC/ARM_CM4F
     # ${CMAKE_CURRENT_SOURCE_DIR}/freertos_config 
 )
+set(TIVAWARE_MCU TM4C123GH6PM CACHE STRING "MCU part number")
 
 add_unity_test(test_example examples/test_example.c)
 
@@ -101,13 +102,28 @@ target_include_directories(test_adc_hal PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWA
 # UART_serial module 
 add_unity_test(test_serial_sender 
     test_serial_sender.c
-    ${SRC_DIR}/UART_serial_plotter.c
+    ${SRC_DIR}/serial_sender.c
     ${SRC_DIR}/serial_hal_uart.c
+    ${MOCKS_DIR}/device_state_mock.c
+    ${SRC_DIR}/display.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/tiva_mocks/uart_mock.c
     ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
-    ${TIVAWARE_DIR}/utils/ustdlib.c)
-target_include_directories(test_serial_sender PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+    ${TIVAWARE_DIR}/utils/ustdlib.c
+    ${MOCKS_DIR}/freertos_mocks/freertos_mock.c
+    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c
+    ${SRC_DIR}/display_hal_orbit.c
+    )
+target_include_directories(test_serial_sender PRIVATE 
+    ${SRC_DIR} 
+    ${MOCKS_DIR} 
+    ${TIVAWARE_DIR} 
+    ${FREERTOS_DIR} 
+    ${FREERTOS_INCLUDES} 
+    ${TARGET_DIR}
+    ${ORBIT_OLED_DIR}
+    )
+target_compile_definitions(test_serial_sender PRIVATE "PART_${TIVAWARE_MCU}")
 
 # Device State Module
 add_unity_test(test_device_state

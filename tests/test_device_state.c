@@ -91,7 +91,7 @@ void test_device_state_initialised(void)
     // Assert
     TEST_ASSERT_EQUAL(DISPLAY_STEPS, returnDisplayMode());
     TEST_ASSERT_EQUAL(0, returnStepsTaken());
-    TEST_ASSERT(returnCurrentgoal() >= 0);
+    TEST_ASSERT(returnCurrentGoal() >= 0);
     TEST_ASSERT_EQUAL(false, returnDebugMode());
     TEST_ASSERT_EQUAL(UNITS_SI, returnDisplayUnits());
     TEST_ASSERT_EQUAL(0, returnWorkoutStartTick());
