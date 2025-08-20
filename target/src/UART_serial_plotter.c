@@ -16,6 +16,11 @@
 #include "UART_serial_plotter.h"
 #include "serial_hal_uart.h"
 
+void initSerial(void)
+{
+    initSerialHal();
+}
+
 //--Circular Buffer
 static char sendStr[MAX_SERIAL_STR_LEN + 1];
 

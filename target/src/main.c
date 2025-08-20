@@ -16,7 +16,6 @@
 #include "accl_read.h"
 #include "user_input.h"
 #include "step_count.h"
-#include "serial_hal_uart.h"
 #include "clock_hal.h"
 #include "task.h"
 #include "settings.h"
@@ -180,7 +179,7 @@ int main(void)
     initDisplay();
     initInput();
     initADC();
-    initSerialHal();
+    initSerial();
     initDeviceState();
 
     acclQueue = xQueueCreate(ACCL_QUE_LENGTH, 3*sizeof(int16_t));

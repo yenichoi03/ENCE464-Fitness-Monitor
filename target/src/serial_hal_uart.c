@@ -6,10 +6,6 @@
 #include "driverlib/gpio.h"
 #include "driverlib/uart.h"
 #include "driverlib/sysctl.h"
-#include "driverlib/systick.h"
-#include "driverlib/debug.h"
-#include "driverlib/pin_map.h"
-
 #include "serial_hal_uart.h"
 
 //---USB Serial comms: UART0, Rx:PA0 , Tx:PA1
