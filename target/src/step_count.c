@@ -9,22 +9,22 @@
 #define STEP_THRESHOLD_HIGH 270
 #define STEP_THRESHOLD_LOW 235
 
-static uint8_t stepHigh = false;
+// static uint8_t stepHigh = false;
 
 
 void stepCountUpdate(int16_t* acc)
 {
     uint16_t combined = sqrt(acc[0] * acc[0] + acc[1] * acc[1] + acc[2] * acc[2]);
 
-    if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
-        stepHigh = true;
+    if ( combined >= STEP_THRESHOLD_HIGH && !returnStepHigh() ) {
+        updateStepHigh(true);
         updateStepsTaken(returnStepsTaken() + 1);
 
         // flash a message if the user has reached their goal
-        if ( returnStepsTaken() == returnCurrentgoal() && returnFlashTicksLeft() == 0 ) {
+        if ( returnStepsTaken() == returnCurrentGoal() && returnFlashTicksLeft() == 0 ) {
             flashMessage("Goal reached!");
         }
-    } else if (combined <= STEP_THRESHOLD_LOW) {
-        stepHigh = false;
+    } else if ( combined <= STEP_THRESHOLD_LOW ) {
+        updateStepHigh(false);
     }
 }

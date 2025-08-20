@@ -6,7 +6,7 @@ add_tiva_executable(fitness-tracker
     display_hal_orbit.c
     clock_hal_tiva.c
     i2c_driver.c
-    UART_serial_plotter.c
+    serial_sender.c
     serial_hal_uart.c
     step_count.c
     main.c

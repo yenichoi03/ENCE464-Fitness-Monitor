@@ -11,16 +11,18 @@
 
 #include "device_state.h"
 
-#define TARGET_DISTANCE_DEFAULT 1000
 
 struct deviceStateInfo {
     uint32_t stepsTaken;
+    uint32_t distanceTravelledMetres;
     uint32_t currentGoal;  // Goal the user is aiming for
     uint32_t newGoal;      // Value from the potentiometer, processed to give a new goal
     bool debugMode;        // Is enable/disable debug functionality
+    bool stepHigh;
     displayMode_t displayMode;
     displayUnits_t displayUnits;
     unsigned long workoutStartTick;
+    unsigned long elapsedTimeMS;
 
     // For displaying temporary messages over the top of everything else
     char *flashMessage;
@@ -29,19 +31,34 @@ struct deviceStateInfo {
 
 static deviceStateInfo_t deviceState;
 static SemaphoreHandle_t deviceStateMutex;
+static SemaphoreHandle_t elapsedTimeMutex;
 
 void initDeviceState(void)
 {
     deviceState.displayMode = DISPLAY_STEPS;
     deviceState.stepsTaken = 0;
+    deviceState.distanceTravelledMetres = 0;
     deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
     deviceState.debugMode = false;
+    deviceState.stepHigh = false;
     deviceState.displayUnits = UNITS_SI;
     deviceState.workoutStartTick = 0;
     deviceState.flashTicksLeft = 0;
+    deviceState.elapsedTimeMS = 0;
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
     deviceStateMutex = xSemaphoreCreateMutex();
+    elapsedTimeMutex = xSemaphoreCreateMutex();
+}
+
+bool returnStepHigh(void)
+{
+    return deviceState.stepHigh;
+}
+
+unsigned long returnElapsedTimeMS(void)
+{
+    return deviceState.elapsedTimeMS;
 }
 
 uint32_t returnStepsTaken(void)
@@ -49,7 +66,12 @@ uint32_t returnStepsTaken(void)
     return (deviceState.stepsTaken);
 }
 
-uint32_t returnCurrentgoal(void)
+uint32_t returnDistanceTravelledMetres(void)
+{
+    return (deviceState.distanceTravelledMetres);
+}
+
+uint32_t returnCurrentGoal(void)
 {
     return (deviceState.currentGoal);
 }
@@ -154,5 +176,26 @@ void updateStepsTaken(uint32_t stepsTaken)
 {
     xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.stepsTaken = stepsTaken;
+    xSemaphoreGive(deviceStateMutex);
+}
+
+void updateDistanceTravelledMetres(uint32_t distanceTravelledMetres)
+{
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    deviceState.distanceTravelledMetres = distanceTravelledMetres;
+    xSemaphoreGive(deviceStateMutex);
+}
+
+void updateElapsedTimeMS(unsigned long elapsedTimeMS)
+{
+    xSemaphoreTake(elapsedTimeMutex, portMAX_DELAY);
+    deviceState.elapsedTimeMS = elapsedTimeMS;
+    xSemaphoreGive(elapsedTimeMutex);
+}
+
+void updateStepHigh(bool stepHigh)
+{
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    deviceState.stepHigh = stepHigh;
     xSemaphoreGive(deviceStateMutex);
 }

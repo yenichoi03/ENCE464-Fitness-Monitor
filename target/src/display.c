@@ -14,6 +14,7 @@
 
 #include "device_state.h"
 #include "display_hal.h"
+#include "settings.h"
 
 #include "display.h"
 
@@ -21,7 +22,6 @@
 /*******************************************
  *      Constants & Static Variables
  *******************************************/
-#define KM_TO_MILES 62/100 // Multiply by 0.6215 to convert
 #define MS_TO_KMH 36/10
 #define TIME_UNIT_SCALE 60
 #define FLASH_MESSAGE_TIME 3/2 // seconds
@@ -98,7 +98,8 @@ static void displayDistance(uint16_t secondsElapsed)
 {
     displayTime("Time:", secondsElapsed, 1, ALIGN_CENTRE);
     uint32_t mTravelled = returnStepsTaken() * M_PER_STEP;
-    
+    updateDistanceTravelledMetres(mTravelled);
+
     // Protection against division by zero
     uint16_t speed = 0;
     if (secondsElapsed != 0) {
@@ -124,7 +125,7 @@ static void displaySteps(uint16_t secondsElapsed)
     if (returnDisplayUnits() == UNITS_SI) {
         displayValue("", "steps", returnStepsTaken(), 1, ALIGN_CENTRE, false);
     } else {
-        displayValue("", "% of goal", returnStepsTaken() * 100 / returnCurrentgoal(), 1, ALIGN_CENTRE, false);
+        displayValue("", "% of goal", returnStepsTaken() * 100 / returnCurrentGoal(), 1, ALIGN_CENTRE, false);
     }
     displayTime("Time:", secondsElapsed, 2, ALIGN_CENTRE);
 }
@@ -134,7 +135,7 @@ static void displaySteps(uint16_t secondsElapsed)
 static void displaySetGoal(void)
 {
     displayLine("Set goal:", 0, ALIGN_CENTRE);
-    displayValue("Current:", "", returnCurrentgoal(), 2, ALIGN_CENTRE, false);
+    displayValue("Current:", "", returnCurrentGoal(), 2, ALIGN_CENTRE, false);
 
     // Display the step/distance preview
     char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
