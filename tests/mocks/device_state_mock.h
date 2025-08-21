@@ -36,7 +36,9 @@
     FUNC(returnElapsedTimeMS)             \
     FUNC(updateElapsedTimeMS)             \
     FUNC(returnStepHigh)                  \
-    FUNC(updateStepHigh)
+    FUNC(updateStepHigh)                  \
+    FUNC(returnDebugModeOverride)         \
+    FUNC(updateDebugModeOverride)
 
 
 DECLARE_FAKE_VOID_FUNC(initDeviceState);
@@ -45,6 +47,7 @@ DECLARE_FAKE_VOID_FUNC(updateDisplayMode, displayMode_t);
 DECLARE_FAKE_VOID_FUNC(updateCurrentGoal, uint32_t);
 DECLARE_FAKE_VOID_FUNC(updateNewGoal, uint32_t);
 DECLARE_FAKE_VOID_FUNC(updateDebugMode, bool);
+DECLARE_FAKE_VOID_FUNC(updateDebugModeOverride, bool);
 DECLARE_FAKE_VOID_FUNC(updateStepHigh, bool);
 DECLARE_FAKE_VOID_FUNC(updateDisplayUnits, displayUnits_t);
 DECLARE_FAKE_VOID_FUNC(updateWorkoutStartTick, unsigned long);
@@ -59,6 +62,7 @@ DECLARE_FAKE_VALUE_FUNC(uint32_t, returnCurrentGoal);
 DECLARE_FAKE_VALUE_FUNC(uint32_t, returnNewGoal);
 DECLARE_FAKE_VALUE_FUNC(uint32_t, returnDistanceTravelledMetres);
 DECLARE_FAKE_VALUE_FUNC(bool, returnDebugMode);
+DECLARE_FAKE_VALUE_FUNC(bool, returnDebugModeOverride);
 DECLARE_FAKE_VALUE_FUNC(bool, returnStepHigh);
 DECLARE_FAKE_VALUE_FUNC(displayMode_t, returnDisplayMode);
 DECLARE_FAKE_VALUE_FUNC(displayUnits_t, returnDisplayUnits);
