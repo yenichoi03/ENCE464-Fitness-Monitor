@@ -21,7 +21,7 @@ add_subdirectory(src)
 
 # Default to OFF to keep CMake targets simple.
 # Set to ON to enable building and programming the demo applications
-option(BUILD_DEMOS "Build demo applications" ON)
+option(BUILD_DEMOS "Build demo applications" OFF)
 if(BUILD_DEMOS)
     add_subdirectory(demos)
 endif()

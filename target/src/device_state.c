@@ -1,3 +1,15 @@
+/*******************************************
+ * device_state.c
+ *
+ * Defines device state type which can be written and read to 
+ * by functions which encapsulate the data type from being globally seen. 
+ * Read and write functionality is protected with mutex blocking 
+ * 
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>

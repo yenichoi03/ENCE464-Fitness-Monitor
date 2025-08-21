@@ -1,7 +1,14 @@
-/**
+/*******************************************
  * user_input.c
+ *
+ * Provides the functionality for user inputs 
+ * for the fitness monitor. Does not depend on 
+ * buttons or switches for implementation.
  * 
- */
+ * Author: Group20
+ * Date: 8/21/2025
+ *
+ ******************************************/
 
 #include <stdbool.h>
 #include <stdint.h>

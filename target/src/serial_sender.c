@@ -1,13 +1,13 @@
-/*
+/*******************************************
  * serial_sender.c
  *
- * Sends comma-separated values over serial to a plotter
+ * Handles processing commands and sending data
+ * over serial back to the host
  *
- *  Created on: 23/03/2022
- *      Author: Matt Suter
+ * Author: Group20
+ * Date: 8/21/2025
  *
- *  FitnessThur9-1
- */
+ ******************************************/
 
 
 #include <stdint.h>

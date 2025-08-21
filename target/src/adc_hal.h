@@ -1,6 +1,18 @@
 #ifndef ADC_HAL_H
 #define ADC_HAL_H
 
+/*******************************************
+ * adc_hal.h
+ *
+ * The interface for different hardware implementations
+ * for the adc functionality. Allows for portability to 
+ * different microcontroller ADC architectures.
+ * 
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
+
 // ID 0 is associated with ADC0 and ID 1 is associated with ADC1 in the Tiva Hardware 
 
 typedef enum {
@@ -9,7 +21,7 @@ typedef enum {
 } id_t;
 
 /** 
- * The callback function to perform the ADC Interrupt Service Routine
+ * @brief The callback function to perform the ADC Interrupt Service Routine
  */
 typedef void (*adc_complete_callback_t)(uint32_t );
 

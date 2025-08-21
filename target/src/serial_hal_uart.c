@@ -1,3 +1,14 @@
+/*******************************************
+ * serial_hal_uart.h
+ *
+ * Holds the implementation of the serial HAL
+ * for the tiva uart interface
+ *
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ *
+ ******************************************/
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>

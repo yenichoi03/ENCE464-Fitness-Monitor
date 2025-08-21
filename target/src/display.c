@@ -1,13 +1,14 @@
-/*
- * display_manager.c
+/*******************************************
+ * display.c
  *
- * Handles drawing to the device's screen, given its current state
+ * Handles drawing to the device's screen, given its
+ * current state
  *
- *  Created on: 23/03/2022
- *      Author: Matthew Suter
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
  *
- *  FitnessThur9-1
- */
+ ******************************************/
+
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

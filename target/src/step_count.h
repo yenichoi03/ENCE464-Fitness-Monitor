@@ -1,5 +1,17 @@
+/*******************************************
+ * step_count.c
+ *
+ * Handles the step counting logic for the
+ * fitness tracker
+ *
+ * Author: Group20
+ * Date: 8/21/2025
+ *
+ ******************************************/
+
 #ifndef STEP_COUNT_H_
 #define STEP_COUNT_H_
+
 
 /**
  * @brief Takes in an accelerometer reading and updates the step counter if there is a detected step.

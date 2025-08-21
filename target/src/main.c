@@ -1,7 +1,14 @@
-/*
- * Step_Counter_Main.c
+/*******************************************
+ * main.c
  *
- */
+ * Main entry point for the fitness monitor
+ * application. Holds the definitions for all RTOS
+ * tasks, and initialises the system
+ *
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ *
+ ******************************************/
 
 #include <math.h>
 #include <stdbool.h>
@@ -17,7 +24,6 @@
 #include "display.h"
 #include "driverlib/sysctl.h"
 #include "serial_hal.h"
-// #include "serial_hal_uart.h"
 #include "FreeRTOS.h"
 #include <queue.h>
 #include <task.h>
@@ -28,36 +34,6 @@
 #include "step_count.h"
 #include "task.h"
 #include "user_input.h"
-
-/**********************************************************
- * Constants and types
- **********************************************************/
-#define RATE_SYSTICK_HZ            1000
-
-
-#define RATE_IO_PERIOD             RATE_SYSTICK_HZ / RATE_IO_HZ
-#define RATE_ACCL_PERIOD           RATE_SYSTICK_HZ / RATE_ACCL_HZ
-#define RATE_DISPLAY_PERIOD        RATE_SYSTICK_HZ / RATE_DISPLAY_HZ
-#define RATE_SERIAL_MESSAGE_PERIOD RATE_SYSTICK_HZ / RATE_SERIAL_MESSAGE_HZ
-
-#ifdef SERIAL_PLOTTING_ENABLED
-#define RATE_SERIAL_PLOT_PERIOD RATE_SYSTICK_HZ / RATE_SERIAL_PLOT_HZ
-#endif  // SERIAL_PLOTTING_ENABLED
-
-
-#define STEP_GOAL_ROUNDING      100
-#define STEP_THRESHOLD_HIGH     270
-#define STEP_THRESHOLD_LOW      235
-
-#define TARGET_DISTANCE_DEFAULT 1000
-
-#define POT_SCALE_COEFF         20000 / 4095  // in steps, adjusting to account for the potentiometer's maximum possible reading
-
-#define M_PER_STEP              9 / 10
-
-#define DEBUG_STEP_INCREMENT    100
-#define DEBUG_STEP_DECREMENT    500
-#define COMMAND_BUFFER_SIZE     128
 
 /*******************************************
  *      Local prototypes
@@ -95,6 +71,9 @@ unsigned long readCurrentTick(void)
     return xTaskGetTickCount();
 }
 
+/**
+ * @brief Called by FreeRTOS if an assertion has failed
+ */
 void vAssertCalled(const char *pcFile, unsigned long ulLine)
 {
     (void)pcFile;  // unused
@@ -103,6 +82,9 @@ void vAssertCalled(const char *pcFile, unsigned long ulLine)
         ;
 }
 
+/**
+ * @brief Task to handle the physical I/O of the fitness tracker
+ */
 void IOTask(void *pvParameters)
 {
     TickType_t xLastWakeTime;
@@ -122,6 +104,9 @@ void IOTask(void *pvParameters)
     }
 }
 
+/**
+ * @brief Task to handle the polling of the accelerometer and sending the acquired data to the a queue
+ */
 void acclTask(void *pvParameters)
 {
     initAccl();
@@ -142,6 +127,9 @@ void acclTask(void *pvParameters)
     }
 }
 
+/**
+ * @brief Task to handle updating the display and calculating the elapsed time
+ */
 void displayTask(void *pvParameters)
 {
     TickType_t xLastWakeTime;
@@ -162,6 +150,9 @@ void displayTask(void *pvParameters)
     }
 }
 
+/**
+ * @brief Task to handle the step detection and counting
+ */
 void stepCountTask(void *pvParameters)
 {
     TickType_t xLastWakeTime;
@@ -175,6 +166,9 @@ void stepCountTask(void *pvParameters)
     }
 }
 
+/**
+ * @brief Task to handle serial debugging and plotting of data
+ */
 void serialDebuggingTask(void *pvParameters)
 {
     TickType_t xLastWakeTime;
@@ -196,6 +190,9 @@ void serialDebuggingTask(void *pvParameters)
     }
 }
 
+/**
+ * @brief Task to handle receiving commands from the serial interface and processing them
+ */
 void serialJSONMessageTask(void *pvParameters)
 {
     TickType_t xLastWakeTime;

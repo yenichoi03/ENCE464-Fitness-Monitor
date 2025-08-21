@@ -1,3 +1,14 @@
+/*******************************************
+ * step_count.c
+ *
+ * Handles the step counting logic for the
+ * fitness tracker
+ *
+ * Author: Group20
+ * Date: 8/21/2025
+ *
+ ******************************************/
+
 #include <stdint.h>
 #include <stdbool.h>
 

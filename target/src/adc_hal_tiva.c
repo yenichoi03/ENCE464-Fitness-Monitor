@@ -1,7 +1,14 @@
-/**
+/*******************************************
+ * adc_hal_tiva.c
+ *
  * Hardward implementation for the ADC functionality associated 
  * with the tiva board.
- */
+ *  
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
+
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
