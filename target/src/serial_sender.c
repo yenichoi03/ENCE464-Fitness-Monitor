@@ -199,7 +199,7 @@ void receiveCommands(char* command)
         char* endPtr;
         long value = strtol(numberStr, &endPtr, 10);
 
-        if ( endPtr == numberStr ) {
+        if ( endPtr == numberStr || value < 0 ) {
             sendJSONErrorMessage("Invalid goal value.");
         } else {
             uint32_t previousStepGoal = returnCurrentGoal();
@@ -231,7 +231,7 @@ void receiveCommands(char* command)
         char* endPtr;
         long value = strtol(numberStr, &endPtr, 10);
 
-        if ( endPtr == numberStr ) {
+        if ( endPtr == numberStr || value < 0 ) {
             sendJSONErrorMessage("Invalid step value.");
         } else {
             updateStepHigh(true);
