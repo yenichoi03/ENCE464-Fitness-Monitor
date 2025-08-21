@@ -1,16 +1,17 @@
+/*******************************************
+ * user_input.h
+ *
+ * Provides initialisation and periodic update functions
+ * that modify the device state based on user interaction.
+ * ENCE464-FitnessMonitor
+ *
+ * Author: Group20
+ * Date: 8/21/2025
+ *
+ ******************************************/
+
 #ifndef USER_INPUT_H_
 #define USER_INPUT_H_
-
-// *******************************************************
-// user_input.h
-//
-// Provides initialisation and periodic update functions
-// that modify the device state based on user interaction.
-// ENCE464-FitnessMonitor
-//
-// Author: Group20
-//
-// *******************************************************
 
 /**
  * @brief Init input buttons and switch I/O handlers

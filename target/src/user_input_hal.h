@@ -1,5 +1,18 @@
+/*******************************************
+ * user_input_hal.h
+ *
+ * The abstraction layer interface for the user input module.
+ * Provides the interface for different hardware implementations for
+ * user inputs into the step monitor.
+ *
+ * Author: Group20
+ * Date: 8/21/2025
+ *
+ ******************************************/
+
 #ifndef USER_INPUT_HAL_
 #define USER_INPUT_HAL_
+
 
 #include <stdbool.h>
 

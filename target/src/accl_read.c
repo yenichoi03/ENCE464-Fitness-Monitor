@@ -1,10 +1,13 @@
-/*
- * Acceleration Manager
- * Matt Suter, Tim Preston-Marshall, Daniel Rabbidge
- * ENCE361 2022
+ /*******************************************
+ * accl_read.c
  *
- * FitnessThur9-1
- */
+ * The accelerometer commands which are used by the fitness tracker 
+ * to register user movements to be read by the step count module
+ * 
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
 
 #include "accl_read.h"
 #include "accl_hal.h"

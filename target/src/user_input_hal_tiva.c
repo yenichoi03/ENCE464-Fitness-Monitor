@@ -1,9 +1,13 @@
-/**
+ /*******************************************
  * user_input_hal.c
+ *
+ * Responsible for the hardware 
+ * implementation for the user inputs to the tiva board. 
  * 
- * Responsible for the hardware implementation for the user inputs to the tiva board. 
+ * Author: Group20
+ * Date: 8/21/2025
  * 
- */
+ ******************************************/
 
 #include <stdbool.h>
 

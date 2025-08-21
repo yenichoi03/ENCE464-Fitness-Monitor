@@ -1,3 +1,12 @@
+/*******************************************
+ * <file>
+ *
+ * <description>
+ * 
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
 
 #include <stdint.h>
 #include "display_hal.h"

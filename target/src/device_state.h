@@ -1,6 +1,18 @@
 #ifndef DEVICE_STATE_H_
 #define DEVICE_STATE_H_
 
+/*******************************************
+ * device_state.h
+ *
+ * Defines device state type which can be written and read to 
+ * by functions which encapsulate the data type from being globally seen. 
+ * Read and write functionality is protected with mutex blocking 
+ * 
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
+
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -36,6 +48,7 @@ typedef struct deviceStateInfo deviceStateInfo_t;
  */
 void initDeviceState(void);
 
+// These functions are self explaining and therefore do not need a @brief
 
 uint32_t returnStepsTaken(void);
 uint32_t returnCurrentGoal(void);

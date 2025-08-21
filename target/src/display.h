@@ -1,18 +1,16 @@
+/*******************************************
+ * display.c
+ *
+ * Handles drawing to the device's screen, given its
+ * current state
+ *
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ *
+ ******************************************/
+
 #ifndef DISPLAY_MANAGER_H_
 #define DISPLAY_MANAGER_H_
-
-// *******************************************************
-// display_manager.h
-//
-// Interface for controlling the device's screen display, 
-// given its current state. 
-// Provides initialisation and update functions that should
-// be called during system startup and at a fixed refresh rate.
-// ENCE464-FitnessMonitor
-//
-// Author: Matthew Suter
-//
-// *******************************************************
 
 #include "device_state.h"
 #include "settings.h"

@@ -1,6 +1,19 @@
 #ifndef TIVA_HAL_H
 #define TIVA_HAL_H
 
+ /*******************************************
+ * accl_hal_tiva.h
+ *
+ * Hardware implementation accelerometer definitons for the
+ * ADXL345 accelerometer
+ * on the Orbit Booster
+ * 
+ * Author: Yeni Choi, Seamus Tanner, Shenal Herath
+ * Date: 8/21/2025
+ * 
+ ******************************************/
+
+
 #include "driverlib/gpio.h"
 #include "inc/hw_memmap.h"
 
