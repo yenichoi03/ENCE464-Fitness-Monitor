@@ -139,3 +139,29 @@ target_include_directories(test_device_state PRIVATE
     ${FREERTOS_DIR}
     ${FREERTOS_INCLUDES}
 )
+
+# Test serial hal
+add_unity_test(test_serial_hal
+    test_serial_hal.c
+    ${SRC_DIR}/serial_sender.c
+    ${SRC_DIR}/serial_hal_uart.c
+    ${SRC_DIR}/display.c
+    ${SRC_DIR}/display_hal_orbit.c
+    ${MOCKS_DIR}/device_state_mock.c
+    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+    ${MOCKS_DIR}/tiva_mocks/uart_mock.c
+    ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
+    ${MOCKS_DIR}/freertos_mocks/freertos_mock.c
+    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c
+    ${TIVAWARE_DIR}/utils/ustdlib.c
+    )
+target_include_directories(test_serial_hal PRIVATE
+    ${SRC_DIR} 
+    ${MOCKS_DIR} 
+    ${TIVAWARE_DIR} 
+    ${FREERTOS_DIR} 
+    ${FREERTOS_INCLUDES} 
+    ${TARGET_DIR}
+    ${ORBIT_OLED_DIR}
+)
+target_compile_definitions(test_serial_hal PRIVATE "PART_${TIVAWARE_MCU}")

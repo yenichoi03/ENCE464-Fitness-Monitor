@@ -43,8 +43,10 @@ struct deviceStateInfo {
 };
 
 static deviceStateInfo_t deviceState;
-static SemaphoreHandle_t deviceStateMutex;
+
+static SemaphoreHandle_t deviceStateWriteMutex;
 static SemaphoreHandle_t elapsedTimeMutex;
+static SemaphoreHandle_t deviceStateReadMutex;
 
 void initDeviceState(void)
 {
@@ -61,148 +63,177 @@ void initDeviceState(void)
     deviceState.elapsedTimeMS = 0;
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
-    deviceStateMutex = xSemaphoreCreateMutex();
+    deviceStateWriteMutex = xSemaphoreCreateMutex();
     elapsedTimeMutex = xSemaphoreCreateMutex();
+    deviceStateReadMutex = xSemaphoreCreateMutex();
 }
 
 bool returnDebugModeOverride(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return deviceState.debugModeOverride;
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 bool returnStepHigh(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return deviceState.stepHigh;
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 unsigned long returnElapsedTimeMS(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return deviceState.elapsedTimeMS;
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 uint32_t returnStepsTaken(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.stepsTaken);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 uint32_t returnDistanceTravelledMetres(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.distanceTravelledMetres);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 uint32_t returnCurrentGoal(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.currentGoal);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 uint32_t returnNewGoal(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.newGoal);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 bool returnDebugMode(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.debugMode);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 displayMode_t returnDisplayMode(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.displayMode);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 displayUnits_t returnDisplayUnits(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.displayUnits);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 char *returnFlashMessage(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.flashMessage);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 unsigned long returnWorkoutStartTick(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.workoutStartTick);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 unsigned long returnFlashTicksLeft(void)
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return (deviceState.flashTicksLeft);
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 deviceStateInfo_t returnDeviceStateInfo()
 {
+    xSemaphoreTake(deviceStateReadMutex, portMAX_DELAY);
     return deviceState;
+    xSemaphoreGive(deviceStateReadMutex);
 }
 
 void updateDisplayMode(displayMode_t displayMode)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.displayMode = displayMode;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateCurrentGoal(uint32_t currentGoal)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.currentGoal = currentGoal;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateNewGoal(uint32_t newGoal)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.newGoal = newGoal;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateDebugMode(bool debugMode)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.debugMode = debugMode;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateDisplayUnits(displayUnits_t displayUnits)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.displayUnits = displayUnits;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateWorkoutStartTick(unsigned long workoutStartTick)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.workoutStartTick = workoutStartTick;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateFlashTicksLeft(unsigned long flashTicksLeft)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.flashTicksLeft = flashTicksLeft;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateFlashMessage(uint8_t index, char toShow)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     (deviceState.flashMessage)[index] = toShow;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateStepsTaken(uint32_t stepsTaken)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.stepsTaken = stepsTaken;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateDistanceTravelledMetres(uint32_t distanceTravelledMetres)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.distanceTravelledMetres = distanceTravelledMetres;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateElapsedTimeMS(unsigned long elapsedTimeMS)
@@ -214,14 +245,14 @@ void updateElapsedTimeMS(unsigned long elapsedTimeMS)
 
 void updateStepHigh(bool stepHigh)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.stepHigh = stepHigh;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
 
 void updateDebugModeOverride(bool debugModeOverride)
 {
-    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    xSemaphoreTake(deviceStateWriteMutex, portMAX_DELAY);
     deviceState.debugModeOverride = debugModeOverride;
-    xSemaphoreGive(deviceStateMutex);
+    xSemaphoreGive(deviceStateWriteMutex);
 }
