@@ -1,19 +1,22 @@
-# ADR-N: Verb phrase related to decision
+# ADR-8: Serial Hardware Abstraction
 
-**Status**: Proposed | Accepted | Rejected | Superseded 
+**Status**: Accepted 
 
 ## Context
-_What is the context of the decision and the issue that needs to be resolved?_
-_What are the important considerations or decision criteria?_
-_What options are under consideration?_
-_What are the pros and cons of the options?_
+
+A goal of this project is to allow for a future wireless communication module
+to talk to the fitness monitor via a serial interface. 
+
+We do not know the hardware that will be implemented and there we must design the software in a manner that will allow for easier integration with a different wireless platform.
+
+_What is the context of the decision and the issue that needs to be resolved?
 
 ## Decision
 
-_What do you propose to do or have decided to do?__
+We decided to implement a hardware abstraction layer that will sit between the serial command processing module and the actual hardware implementation to allow for greater portability of the tracker.
 
 ## Consequences
 
-_Are there any drawbacks or risks that are created by choosing the course you have?_
-_Are there any helpful outcomes not mentioned as a "pro" above?
- 
+Must design any hardware implementation functions to have the same function signature as the HAL which will allow the compiler to find the correct definitions of the functions.
+
+The HAL must make no reference to specific hardware.
