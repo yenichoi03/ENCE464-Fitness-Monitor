@@ -62,6 +62,7 @@ unsigned long returnWorkoutStartTick(void);
 uint32_t returnDistanceTravelledMetres(void);
 unsigned long returnElapsedTimeMS(void);
 bool returnStepHigh(void);
+bool returnDebugModeOverride(void);
 
 void updateCurrentGoal(uint32_t currentGoal);
 void updateNewGoal(uint32_t newGoal);
@@ -75,6 +76,7 @@ void updateStepsTaken(uint32_t stepsTaken);
 void updateDistanceTravelledMetres(uint32_t distanceTravelledMetres);
 void updateElapsedTimeMS(unsigned long elapsedTimeMS);
 void updateStepHigh(bool stepHigh);
+void updateDebugModeOverride(bool debugModeOverride);
 
 deviceStateInfo_t returnDeviceStateInfo();
 

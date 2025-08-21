@@ -31,6 +31,7 @@ struct deviceStateInfo {
     uint32_t newGoal;      // Value from the potentiometer, processed to give a new goal
     bool debugMode;        // Is enable/disable debug functionality
     bool stepHigh;
+    bool debugModeOverride;
     displayMode_t displayMode;
     displayUnits_t displayUnits;
     unsigned long workoutStartTick;
@@ -53,6 +54,7 @@ void initDeviceState(void)
     deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
     deviceState.debugMode = false;
     deviceState.stepHigh = false;
+    deviceState.debugModeOverride = false;
     deviceState.displayUnits = UNITS_SI;
     deviceState.workoutStartTick = 0;
     deviceState.flashTicksLeft = 0;
@@ -61,6 +63,11 @@ void initDeviceState(void)
 
     deviceStateMutex = xSemaphoreCreateMutex();
     elapsedTimeMutex = xSemaphoreCreateMutex();
+}
+
+bool returnDebugModeOverride(void)
+{
+    return deviceState.debugModeOverride;
 }
 
 bool returnStepHigh(void)
@@ -209,5 +216,12 @@ void updateStepHigh(bool stepHigh)
 {
     xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
     deviceState.stepHigh = stepHigh;
+    xSemaphoreGive(deviceStateMutex);
+}
+
+void updateDebugModeOverride(bool debugModeOverride)
+{
+    xSemaphoreTake(deviceStateMutex, portMAX_DELAY);
+    deviceState.debugModeOverride = debugModeOverride;
     xSemaphoreGive(deviceStateMutex);
 }

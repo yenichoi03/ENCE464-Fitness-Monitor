@@ -84,8 +84,7 @@ void plotSerial(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
 
 char* getCurrentMode(void)
 {
-    if (returnDebugMode() == true)
-    {
+    if ( returnDebugMode() || returnDebugModeOverride() ) {
         return "Test Mode";
     } else {
         return "Operational Mode";
@@ -221,7 +220,8 @@ void receiveCommands(char* command)
         sendJSONOkMessage(currentUnits);
         return;
 
-    } else if ( strcmp(command, commandStrings[COMMAND_SWITCH_MODE]) == 0 ) { 
+    } else if ( strcmp(command, commandStrings[COMMAND_SWITCH_MODE]) == 0 ) {
+        updateDebugModeOverride(!returnDebugModeOverride());
         updateDebugMode(!returnDebugMode());
         snprintf(JSONBuffer, sizeof(JSONBuffer), "{\"Status\": \"ok\",\"Current Mode\": \"%s\"}\n", getCurrentMode()); // The current mode needs to toggle, fix this
         sendSerialFunc(JSONBuffer);

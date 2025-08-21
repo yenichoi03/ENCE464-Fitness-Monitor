@@ -63,13 +63,14 @@ void inputUpdateState()
     // Enable/Disable test mode
     if (inputCheckDebug()) {
         updateDebugMode(true);
+        updateDebugModeOverride(false);
     } else {
         updateDebugMode(false);
     }
 
 
     // Usage of UP and DOWN buttons
-    if ( returnDebugMode() ) {
+    if ( returnDebugMode() || returnDebugModeOverride() ) {
         // TEST MODE OPERATION
         if (inputCheckUp()) {
             updateStepsTaken(returnStepsTaken() + DEBUG_STEP_INCREMENT);
